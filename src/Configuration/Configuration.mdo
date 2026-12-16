@@ -24,7 +24,7 @@
   <defaultRunMode>ManagedApplication</defaultRunMode>
   <scriptVariant>Russian</scriptVariant>
   <vendor>StrongOWL inc</vendor>
-  <version>1.0.0.8</version>
+  <version>1.0.1.1</version>
   <defaultLanguage>Language.Русский</defaultLanguage>
   <languages uuid="c1110bfd-3028-4a16-9bea-720aba248a68">
     <name>Русский</name>
@@ -63,6 +63,7 @@
   <commonModules>CommonModule.СИ_ФайлыДиалога</commonModules>
   <commonModules>CommonModule.СИ_ЧатHTMLСервер</commonModules>
   <commonModules>CommonModule.СИ_ЭмодзиHTMLКлиентСервер</commonModules>
+  <commonModules>CommonModule.СИ_ПроверкаОбновлений</commonModules>
   <scheduledJobs>ScheduledJob.СИ_ОбслуживаниеАгента</scheduledJobs>
   <definedTypes>DefinedType.Пользователь</definedTypes>
   <definedTypes>DefinedType.ВладелецПрисоединенныхФайлов</definedTypes>

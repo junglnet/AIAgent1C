@@ -751,6 +751,53 @@
             </borderColor>
           </extInfo>
         </items>
+        <items xsi:type="form:FormField">
+          <name>ПолеСтатуса</name>
+          <id>6</id>
+          <visible>true</visible>
+          <enabled>true</enabled>
+          <userVisible>
+            <common>true</common>
+          </userVisible>
+          <dataPath xsi:type="form:DataPath">
+            <segments>СтатусАгента</segments>
+          </dataPath>
+          <titleLocation>None</titleLocation>
+          <extendedTooltip>
+            <name>ПолеСтатусаРасширеннаяПодсказка</name>
+            <id>8</id>
+            <type>Label</type>
+            <autoMaxWidth>true</autoMaxWidth>
+            <maxHeight>25</maxHeight>
+            <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </extendedTooltip>
+          <contextMenu>
+            <name>ПолеСтатусаКонтекстноеМеню</name>
+            <id>7</id>
+            <autoFill>true</autoFill>
+          </contextMenu>
+          <type>LabelField</type>
+          <readOnly>true</readOnly>
+          <horizontalAlign>Left</horizontalAlign>
+          <groupHorizontalAlign>Left</groupHorizontalAlign>
+          <editMode>Enter</editMode>
+          <showInHeader>true</showInHeader>
+          <headerHorizontalAlign>Left</headerHorizontalAlign>
+          <showInFooter>true</showInFooter>
+          <extInfo xsi:type="form:LabelFieldExtInfo">
+            <autoMaxWidth>true</autoMaxWidth>
+            <autoMaxHeight>true</autoMaxHeight>
+            <maxHeight>25</maxHeight>
+            <border xsi:type="core:BorderDef">
+              <width>1</width>
+            </border>
+            <font xsi:type="core:FontRef">
+              <font>Style.SmallTextFont</font>
+            </font>
+          </extInfo>
+        </items>
         <visible>true</visible>
         <enabled>true</enabled>
         <userVisible>
@@ -819,8 +866,8 @@
             <headerHorizontalAlign>Left</headerHorizontalAlign>
             <showInFooter>true</showInFooter>
             <extInfo xsi:type="form:InputFieldExtInfo">
-              <height>4</height>
-              <maxHeight>4</maxHeight>
+              <height>3</height>
+              <maxHeight>3</maxHeight>
               <horizontalStretch>true</horizontalStretch>
               <wrap>true</wrap>
               <multiLine>true</multiLine>
@@ -833,7 +880,7 @@
               <textSize>Normal</textSize>
               <inputHint>
                 <key>ru</key>
-                <value>Введите текст вопроса (Ctrl+Enter отпрвить)</value>
+                <value>Введите текст вопроса (Ctrl+Enter отправить)</value>
               </inputHint>
             </extInfo>
           </items>
@@ -846,6 +893,7 @@
             <key>ru</key>
             <value>Группа область ввода</value>
           </title>
+          <horizontalStretch>true</horizontalStretch>
           <extendedTooltip>
             <name>ГруппаОбластьВводаРасширеннаяПодсказка</name>
             <id>86</id>
@@ -1004,110 +1052,16 @@
             <placementArea>UserCmds</placementArea>
             <representationInContextMenu>Auto</representationInContextMenu>
           </items>
-          <items xsi:type="form:FormField">
-            <name>ПолеСтатуса</name>
-            <id>6</id>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <dataPath xsi:type="form:DataPath">
-              <segments>СтатусАгента</segments>
-            </dataPath>
-            <titleLocation>None</titleLocation>
-            <extendedTooltip>
-              <name>ПолеСтатусаРасширеннаяПодсказка</name>
-              <id>8</id>
-              <type>Label</type>
-              <autoMaxWidth>true</autoMaxWidth>
-              <maxHeight>25</maxHeight>
-              <extInfo xsi:type="form:LabelDecorationExtInfo">
-                <horizontalAlign>Left</horizontalAlign>
-              </extInfo>
-            </extendedTooltip>
-            <contextMenu>
-              <name>ПолеСтатусаКонтекстноеМеню</name>
-              <id>7</id>
-              <autoFill>true</autoFill>
-            </contextMenu>
-            <type>LabelField</type>
-            <readOnly>true</readOnly>
-            <horizontalAlign>Left</horizontalAlign>
-            <groupHorizontalAlign>Left</groupHorizontalAlign>
-            <editMode>Enter</editMode>
-            <showInHeader>true</showInHeader>
-            <headerHorizontalAlign>Left</headerHorizontalAlign>
-            <showInFooter>true</showInFooter>
-            <extInfo xsi:type="form:LabelFieldExtInfo">
-              <autoMaxWidth>true</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
-              <maxHeight>25</maxHeight>
-              <border xsi:type="core:BorderDef">
-                <width>1</width>
-              </border>
-            </extInfo>
-          </items>
-          <items xsi:type="form:FormField">
-            <name>ФлажокТемнаяТема</name>
-            <id>194</id>
-            <title>
-              <key>ru</key>
-              <value>Темная тема</value>
-            </title>
-            <visible>true</visible>
-            <enabled>true</enabled>
-            <userVisible>
-              <common>true</common>
-            </userVisible>
-            <dataPath xsi:type="form:DataPath">
-              <segments>ТемнаяТема</segments>
-            </dataPath>
-            <titleLocation>Right</titleLocation>
-            <handlers>
-              <event>OnChange</event>
-              <name>ФлажокТемнаяТемаПриИзменении</name>
-            </handlers>
-            <extendedTooltip>
-              <name>ФлажокТемнаяТемаРасширеннаяПодсказка</name>
-              <id>196</id>
-              <type>Label</type>
-              <autoMaxWidth>true</autoMaxWidth>
-              <autoMaxHeight>true</autoMaxHeight>
-              <extInfo xsi:type="form:LabelDecorationExtInfo">
-                <horizontalAlign>Left</horizontalAlign>
-              </extInfo>
-            </extendedTooltip>
-            <contextMenu>
-              <name>ФлажокТемнаяТемаКонтекстноеМеню</name>
-              <id>195</id>
-              <autoFill>true</autoFill>
-            </contextMenu>
-            <type>CheckBoxField</type>
-            <groupHorizontalAlign>Right</groupHorizontalAlign>
-            <editMode>Enter</editMode>
-            <showInHeader>true</showInHeader>
-            <headerHorizontalAlign>Left</headerHorizontalAlign>
-            <showInFooter>true</showInFooter>
-            <extInfo xsi:type="form:CheckBoxFieldExtInfo">
-              <checkBoxType>Switcher</checkBoxType>
-            </extInfo>
-          </items>
           <items xsi:type="form:Decoration">
-            <name>Поддержка</name>
-            <id>199</id>
-            <title>
-              <key>ru</key>
-              <value>Поддержка</value>
-            </title>
-            <visible>true</visible>
+            <name>ДекорацияРаспоркаПравыеСсылки</name>
+            <id>207</id>
             <enabled>true</enabled>
             <userVisible>
               <common>true</common>
             </userVisible>
             <extendedTooltip>
-              <name>ПоддержкаРасширеннаяПодсказка</name>
-              <id>201</id>
+              <name>ДекорацияРаспоркаПравыеСсылкиРасширеннаяПодсказка</name>
+              <id>209</id>
               <type>Label</type>
               <autoMaxWidth>true</autoMaxWidth>
               <autoMaxHeight>true</autoMaxHeight>
@@ -1116,21 +1070,167 @@
               </extInfo>
             </extendedTooltip>
             <contextMenu>
-              <name>ПоддержкаКонтекстноеМеню</name>
-              <id>200</id>
+              <name>ДекорацияРаспоркаПравыеСсылкиКонтекстноеМеню</name>
+              <id>208</id>
               <autoFill>true</autoFill>
             </contextMenu>
             <type>Label</type>
             <autoMaxWidth>true</autoMaxWidth>
             <autoMaxHeight>true</autoMaxHeight>
-            <horizontalStretch>false</horizontalStretch>
-            <groupHorizontalAlign>Right</groupHorizontalAlign>
+            <horizontalStretch>true</horizontalStretch>
             <extInfo xsi:type="form:LabelDecorationExtInfo">
+              <horizontalAlign>Left</horizontalAlign>
+            </extInfo>
+          </items>
+          <items xsi:type="form:FormGroup">
+            <name>ГруппаПравыеСсылки</name>
+            <id>205</id>
+            <items xsi:type="form:FormField">
+              <name>ФлажокТемнаяТема</name>
+              <id>194</id>
+              <title>
+                <key>ru</key>
+                <value>Темная тема</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>ТемнаяТема</segments>
+              </dataPath>
+              <titleLocation>Right</titleLocation>
               <handlers>
-                <event>Click</event>
-                <name>ПоддержкаНажатие</name>
+                <event>OnChange</event>
+                <name>ФлажокТемнаяТемаПриИзменении</name>
               </handlers>
-              <hyperlink>true</hyperlink>
+              <extendedTooltip>
+                <name>ФлажокТемнаяТемаРасширеннаяПодсказка</name>
+                <id>196</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ФлажокТемнаяТемаКонтекстноеМеню</name>
+                <id>195</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <type>CheckBoxField</type>
+              <groupHorizontalAlign>Right</groupHorizontalAlign>
+              <editMode>Enter</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <showInFooter>true</showInFooter>
+              <extInfo xsi:type="form:CheckBoxFieldExtInfo">
+                <checkBoxType>Switcher</checkBoxType>
+              </extInfo>
+            </items>
+            <items xsi:type="form:Decoration">
+              <name>Поддержка</name>
+              <id>199</id>
+              <title>
+                <key>ru</key>
+                <value>Поддержка</value>
+              </title>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>ПоддержкаРасширеннаяПодсказка</name>
+                <id>201</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ПоддержкаКонтекстноеМеню</name>
+                <id>200</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <horizontalStretch>false</horizontalStretch>
+              <groupHorizontalAlign>Right</groupHorizontalAlign>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <handlers>
+                  <event>Click</event>
+                  <name>ПоддержкаНажатие</name>
+                </handlers>
+                <hyperlink>true</hyperlink>
+                <horizontalAlign>Right</horizontalAlign>
+              </extInfo>
+            </items>
+            <items xsi:type="form:Decoration">
+              <name>ВерсияРасширения</name>
+              <id>202</id>
+              <title>
+                <key>ru</key>
+                <value>вер.</value>
+              </title>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <extendedTooltip>
+                <name>ВерсияРасширенияРасширеннаяПодсказка</name>
+                <id>204</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ВерсияРасширенияКонтекстноеМеню</name>
+                <id>203</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <horizontalStretch>false</horizontalStretch>
+              <groupHorizontalAlign>Right</groupHorizontalAlign>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <handlers>
+                  <event>Click</event>
+                  <name>ВерсияРасширенияНажатие</name>
+                </handlers>
+                <hyperlink>true</hyperlink>
+                <horizontalAlign>Right</horizontalAlign>
+              </extInfo>
+            </items>
+            <visible>true</visible>
+            <enabled>true</enabled>
+            <userVisible>
+              <common>true</common>
+            </userVisible>
+            <groupHorizontalAlign>Right</groupHorizontalAlign>
+            <extendedTooltip>
+              <name>ГруппаПравыеСсылкиРасширеннаяПодсказка</name>
+              <id>206</id>
+              <type>Label</type>
+              <autoMaxWidth>true</autoMaxWidth>
+              <autoMaxHeight>true</autoMaxHeight>
+              <extInfo xsi:type="form:LabelDecorationExtInfo">
+                <horizontalAlign>Left</horizontalAlign>
+              </extInfo>
+            </extendedTooltip>
+            <type>UsualGroup</type>
+            <extInfo xsi:type="form:UsualGroupExtInfo">
+              <group>AlwaysHorizontal</group>
+              <horizontalSpacing>Single</horizontalSpacing>
               <horizontalAlign>Right</horizontalAlign>
             </extInfo>
           </items>
@@ -1143,7 +1243,8 @@
             <key>ru</key>
             <value>Группа команды чата</value>
           </title>
-          <groupHorizontalAlign>Left</groupHorizontalAlign>
+          <horizontalStretch>true</horizontalStretch>
+          <groupHorizontalAlign>Right</groupHorizontalAlign>
           <extendedTooltip>
             <name>ГруппаКомандыЧатаРасширеннаяПодсказка</name>
             <id>116</id>
@@ -1173,6 +1274,7 @@
           <key>ru</key>
           <value>Группа управление чатом</value>
         </title>
+        <horizontalStretch>true</horizontalStretch>
         <extendedTooltip>
           <name>ГруппаУправлениеЧатомРасширеннаяПодсказка</name>
           <id>127</id>
@@ -1202,6 +1304,7 @@
         <key>ru</key>
         <value>Группа право</value>
       </title>
+      <horizontalStretch>true</horizontalStretch>
       <extendedTooltip>
         <name>ГруппаПравоРасширеннаяПодсказка</name>
         <id>187</id>
@@ -1290,6 +1393,10 @@
   <handlers>
     <event>OnClose</event>
     <name>ПриЗакрытии</name>
+  </handlers>
+  <handlers>
+    <event>OnOpen</event>
+    <name>ПриОткрытии</name>
   </handlers>
   <autoSaveDataInSettings>Use</autoSaveDataInSettings>
   <saveWindowSettings>true</saveWindowSettings>

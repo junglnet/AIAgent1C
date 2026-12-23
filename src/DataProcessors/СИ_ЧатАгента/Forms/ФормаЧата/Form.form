@@ -794,53 +794,6 @@
             </borderColor>
           </extInfo>
         </items>
-        <items xsi:type="form:FormField">
-          <name>ПолеСтатуса</name>
-          <id>6</id>
-          <visible>true</visible>
-          <enabled>true</enabled>
-          <userVisible>
-            <common>true</common>
-          </userVisible>
-          <dataPath xsi:type="form:DataPath">
-            <segments>СтатусАгента</segments>
-          </dataPath>
-          <titleLocation>None</titleLocation>
-          <extendedTooltip>
-            <name>ПолеСтатусаРасширеннаяПодсказка</name>
-            <id>8</id>
-            <type>Label</type>
-            <autoMaxWidth>true</autoMaxWidth>
-            <maxHeight>25</maxHeight>
-            <extInfo xsi:type="form:LabelDecorationExtInfo">
-              <horizontalAlign>Left</horizontalAlign>
-            </extInfo>
-          </extendedTooltip>
-          <contextMenu>
-            <name>ПолеСтатусаКонтекстноеМеню</name>
-            <id>7</id>
-            <autoFill>true</autoFill>
-          </contextMenu>
-          <type>LabelField</type>
-          <readOnly>true</readOnly>
-          <horizontalAlign>Left</horizontalAlign>
-          <groupHorizontalAlign>Left</groupHorizontalAlign>
-          <editMode>Enter</editMode>
-          <showInHeader>true</showInHeader>
-          <headerHorizontalAlign>Left</headerHorizontalAlign>
-          <showInFooter>true</showInFooter>
-          <extInfo xsi:type="form:LabelFieldExtInfo">
-            <autoMaxWidth>true</autoMaxWidth>
-            <autoMaxHeight>true</autoMaxHeight>
-            <maxHeight>25</maxHeight>
-            <border xsi:type="core:BorderDef">
-              <width>1</width>
-            </border>
-            <font xsi:type="core:FontRef">
-              <font>Style.SmallTextFont</font>
-            </font>
-          </extInfo>
-        </items>
         <visible>true</visible>
         <enabled>true</enabled>
         <userVisible>
@@ -1172,6 +1125,53 @@
           <items xsi:type="form:FormGroup">
             <name>ГруппаПравыеСсылки</name>
             <id>205</id>
+            <items xsi:type="form:FormField">
+              <name>ПолеСтатуса</name>
+              <id>6</id>
+              <visible>true</visible>
+              <enabled>true</enabled>
+              <userVisible>
+                <common>true</common>
+              </userVisible>
+              <dataPath xsi:type="form:DataPath">
+                <segments>СтатусАгента</segments>
+              </dataPath>
+              <titleLocation>None</titleLocation>
+              <extendedTooltip>
+                <name>ПолеСтатусаРасширеннаяПодсказка</name>
+                <id>8</id>
+                <type>Label</type>
+                <autoMaxWidth>true</autoMaxWidth>
+                <maxHeight>25</maxHeight>
+                <extInfo xsi:type="form:LabelDecorationExtInfo">
+                  <horizontalAlign>Left</horizontalAlign>
+                </extInfo>
+              </extendedTooltip>
+              <contextMenu>
+                <name>ПолеСтатусаКонтекстноеМеню</name>
+                <id>7</id>
+                <autoFill>true</autoFill>
+              </contextMenu>
+              <type>LabelField</type>
+              <readOnly>true</readOnly>
+              <horizontalAlign>Left</horizontalAlign>
+              <groupHorizontalAlign>Left</groupHorizontalAlign>
+              <editMode>Enter</editMode>
+              <showInHeader>true</showInHeader>
+              <headerHorizontalAlign>Left</headerHorizontalAlign>
+              <showInFooter>true</showInFooter>
+              <extInfo xsi:type="form:LabelFieldExtInfo">
+                <autoMaxWidth>true</autoMaxWidth>
+                <autoMaxHeight>true</autoMaxHeight>
+                <maxHeight>25</maxHeight>
+                <border xsi:type="core:BorderDef">
+                  <width>1</width>
+                </border>
+                <font xsi:type="core:FontRef">
+                  <font>Style.SmallTextFont</font>
+                </font>
+              </extInfo>
+            </items>
             <items xsi:type="form:Decoration">
               <name>Поддержка</name>
               <id>199</id>

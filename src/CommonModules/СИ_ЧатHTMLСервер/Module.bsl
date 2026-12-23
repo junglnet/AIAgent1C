@@ -272,6 +272,13 @@
 		+ ";border-color:" + Палитра.РамкаЧипаКомпозера
 		+ ";color:" + Палитра.ТекстЧипаКомпозера + ";}");
 	Части.Добавить(".si-comp-chip-x{color:" + Палитра.ЦветКрестикаЧипа + ";}");
+	Части.Добавить(".si-comp-queue{background:" + Палитра.ФонКнопкиКомпозера
+		+ ";border-color:" + Палитра.РамкаЧипаКомпозера + ";}");
+	Части.Добавить(".si-comp-queue-text{color:" + Палитра.ТекстКомпозера + ";}");
+	Части.Добавить(".si-comp-queue-att{color:" + Палитра.ЦветПодсказкиКомпозера + ";}");
+	Части.Добавить(".si-comp-queue-btn{color:" + Палитра.ЦветКнопкиКомпозера + ";}");
+	Части.Добавить(".si-comp-queue-btn:hover{background:" + Палитра.РамкаЧипаКомпозера + ";}");
+	Части.Добавить(".si-comp-queue-btn-del{color:" + Палитра.ЦветКрестикаЧипа + ";}");
 
 	Возврат СтрСоединить(Части, "");
 
@@ -523,8 +530,16 @@
 		+ "body{overflow:hidden;font-family:'Roboto','Segoe UI','Segoe UI Emoji','Segoe UI Symbol',Arial,sans-serif;font-size:14px;padding-right:6px;box-sizing:border-box;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}"
 		+ "a{text-decoration:none;}"
 		+ ".si-comp{box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;border-style:solid;border-width:1px;border-radius:16px;padding:14px 10px 14px 14px;}"
-		+ ".si-comp-disabled .si-comp-att,.si-comp-disabled .si-comp-inputwrap,.si-comp-disabled .si-comp-bar{opacity:0.55;}"
+		+ ".si-comp-disabled .si-comp-att,.si-comp-disabled .si-comp-queue,.si-comp-disabled .si-comp-inputwrap,.si-comp-disabled .si-comp-bar{opacity:0.55;}"
 		+ ".si-comp-disabled .si-comp-stop{opacity:1;}"
+		+ ".si-comp-queue{display:none;flex:0 0 auto;margin:0 0 4px 0;max-height:52px;overflow-y:auto;border-style:solid;border-width:1px;border-radius:10px;padding:1px 3px 1px 10px;box-sizing:border-box;}"
+		+ ".si-comp-queue-item{display:flex;flex-direction:row;align-items:center;min-height:24px;}"
+		+ ".si-comp-queue-text{flex:1 1 auto;min-width:0;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}"
+		+ ".si-comp-queue-att{flex:0 0 auto;font-size:11px;line-height:1.2;margin-left:6px;white-space:nowrap;}"
+		+ ".si-comp-queue-actions{display:flex;flex:0 0 auto;margin-left:4px;}"
+		+ ".si-comp-queue-btn{position:relative;display:block;width:22px;height:22px;border-radius:6px;cursor:pointer;flex:0 0 auto;}"
+		+ ".si-comp-queue-btn svg{position:absolute;left:4px;top:4px;display:block;width:14px;height:14px;}"
+		+ ".si-comp-has-queue .si-comp-input{height:34px;}"
 		+ ".si-comp-att{display:none;flex:0 0 auto;margin:0 0 5px 0;max-height:44px;overflow-y:auto;}"
 		+ ".si-comp-chip{display:inline-block;vertical-align:middle;margin:0 4px 4px 0;border-radius:999px;padding:2px 8px 2px 10px;font-size:12px;border-style:solid;border-width:1px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
 		+ ".si-comp-chip-x{text-decoration:none;cursor:pointer;font-weight:700;margin-left:4px;}"
@@ -551,6 +566,7 @@
 
 	Разметка =
 		"<div id=""siComposer"" class=""si-comp"" onclick=""siComposerRootClick(event)"">"
+		+ "<div id=""siComposerQueue"" class=""si-comp-queue"" style=""display:none""></div>"
 		+ "<div id=""siComposerAttach"" class=""si-comp-att""></div>"
 		+ "<div class=""si-comp-inputwrap"" contenteditable=""true"" draggable=""true"" onclick=""siComposerClick(event)"" ondrop=""siComposerDrop(event)"">"
 		+ "<textarea id=""siComposerInput"" class=""si-comp-input"" tabindex=""0"""
@@ -589,6 +605,77 @@
 		+ ПолучитьСкриптДокументаHTML()
 		+ ПолучитьСкриптПанелиВводаHTML()
 		+ "</body></html>";
+
+КонецФункции
+
+// HTML-разметка области очереди сообщений внутри композера чата.
+//
+// Параметры:
+//  ЭлементыОчереди - Массив из Структура - элементы {Идентификатор, Текст, КоличествоВложений}.
+//
+// Возвращаемое значение:
+//  Строка - HTML элементов очереди; пустая строка, если очередь пуста.
+Функция ПолучитьHTMLОчередиСообщений(Знач ЭлементыОчереди) Экспорт
+
+	Если ТипЗнч(ЭлементыОчереди) <> Тип("Массив") ИЛИ ЭлементыОчереди.Количество() = 0 Тогда
+		Возврат "";
+	КонецЕсли;
+
+	ИконкаРедактировать =
+		"<svg xmlns=""http://www.w3.org/2000/svg"" width=""14"" height=""14"" viewBox=""0 0 24 24"""
+		+ " fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linecap=""round"" stroke-linejoin=""round"">"
+		+ "<path d=""M12 20h9""></path>"
+		+ "<path d=""M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z""></path>"
+		+ "</svg>";
+	ИконкаУдалить =
+		"<svg xmlns=""http://www.w3.org/2000/svg"" width=""14"" height=""14"" viewBox=""0 0 24 24"""
+		+ " fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linecap=""round"" stroke-linejoin=""round"">"
+		+ "<path d=""M3 6h18""></path><path d=""M8 6V4h8v2""></path>"
+		+ "<path d=""M19 6l-1 14H6L5 6""></path></svg>";
+	ИконкаОтправитьСейчас =
+		"<svg xmlns=""http://www.w3.org/2000/svg"" width=""14"" height=""14"" viewBox=""0 0 24 24"""
+		+ " fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linecap=""round"" stroke-linejoin=""round"">"
+		+ "<path d=""M13 2L3 14h7l-1 8 10-12h-7l1-8z""></path></svg>";
+
+	Части = Новый Массив;
+	Для Каждого ЭлементОчереди Из ЭлементыОчереди Цикл
+
+		Идентификатор = Строка(ЭлементОчереди.Идентификатор);
+		ТекстСообщения = Строка(ЭлементОчереди.Текст);
+		ТекстАтрибут = СИ_МаркдаунHTML.ЭкранироватьАтрибут(ТекстСообщения);
+		ТекстHTML = СИ_МаркдаунHTML.ЭкранироватьHTML(ТекстСообщения);
+
+		БлокВложений = "";
+		КоличествоВложений = 0;
+		Если ЭлементОчереди.Свойство("КоличествоВложений") Тогда
+			КоличествоВложений = ЭлементОчереди.КоличествоВложений;
+		КонецЕсли;
+		Если КоличествоВложений > 0 Тогда
+			ЗаголовокВложений = "Вложений: " + Строка(КоличествоВложений);
+			БлокВложений = "<span class=""si-comp-queue-att"" title="""
+				+ СИ_МаркдаунHTML.ЭкранироватьАтрибут(ЗаголовокВложений) + """>+"
+				+ Строка(КоличествоВложений) + "</span>";
+		КонецЕсли;
+
+		Части.Добавить(
+			"<div class=""si-comp-queue-item"">"
+			+ "<span class=""si-comp-queue-text"" title=""" + ТекстАтрибут + """>" + ТекстHTML + "</span>"
+			+ БлокВложений
+			+ "<span class=""si-comp-queue-actions"">"
+			+ "<a class=""si-comp-queue-btn"" href=""htmlqueueedit:" + Идентификатор
+			+ """ title=""Редактировать сообщение"" aria-label=""Редактировать сообщение"">"
+			+ ИконкаРедактировать + "</a>"
+			+ "<a class=""si-comp-queue-btn si-comp-queue-btn-del"" href=""htmlqueuedelete:" + Идентификатор
+			+ """ title=""Удалить из очереди"" aria-label=""Удалить из очереди"">"
+			+ ИконкаУдалить + "</a>"
+			+ "<a class=""si-comp-queue-btn"" href=""htmlqueuesend:" + Идентификатор
+			+ """ title=""Прервать ответ и отправить сейчас"" aria-label=""Прервать ответ и отправить сейчас"">"
+			+ ИконкаОтправитьСейчас + "</a>"
+			+ "</span>"
+			+ "</div>");
+	КонецЦикла;
+
+	Возврат СтрСоединить(Части, "");
 
 КонецФункции
 
@@ -638,11 +725,24 @@
 		+ "siHideModeMenu();"
 		+ "var el=siComposerInputEl();if(!el){return;}"
 		+ "if(siComposerEnabled&&document.activeElement!==el){try{if(window.focus){window.focus();}el.focus();}catch(e){}}}"
+	+ "function siApplyComposerRootClass(){"
+		+ "var root=document.getElementById('siComposer');if(!root){return;}"
+		+ "var q=document.getElementById('siComposerQueue');"
+		+ "var hasQueue=!!(q&&q.style.display==='block'&&q.innerHTML!=='');"
+		+ "root.className='si-comp'+(siComposerEnabled?'':' si-comp-disabled')+(hasQueue?' si-comp-has-queue':'');"
+	+ "}"
+	+ "function siSetQueue(html){"
+		+ "var q=document.getElementById('siComposerQueue');if(!q){return 'noel';}"
+		+ "var h=(html===null||html===undefined)?'':String(html);"
+		+ "if(h===''){q.innerHTML='';q.style.display='none';}"
+		+ "else{q.innerHTML=h;q.style.display='block';}"
+		+ "siApplyComposerRootClass();"
+		+ "return 'ok';"
+	+ "}"
 	+ "function siSetComposerEnabled(enabled){"
 		+ "var s=String(enabled);"
 		+ "siComposerEnabled=(s==='1'||s==='true');"
-		+ "var root=document.getElementById('siComposer');"
-		+ "if(root){root.className=siComposerEnabled?'si-comp':'si-comp si-comp-disabled';}"
+		+ "siApplyComposerRootClass();"
 		+ "var el=siComposerInputEl();"
 		+ "if(el){if(!siComposerEnabled){try{el.blur();}catch(e){}}}"
 		+ "if(!siComposerEnabled){for(var i=0;i<siFileQueue.length;i++){siFileQueue[i]=null;}}"

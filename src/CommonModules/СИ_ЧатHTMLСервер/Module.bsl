@@ -251,9 +251,19 @@
 	Части.Добавить(".si-comp-input{color:" + Палитра.ТекстКомпозера + ";}");
 	Части.Добавить(".si-comp-input::-webkit-input-placeholder{color:" + Палитра.ЦветПодсказкиКомпозера + ";}");
 	Части.Добавить(".si-comp-input::placeholder{color:" + Палитра.ЦветПодсказкиКомпозера + ";}");
-	Части.Добавить(".si-comp-btn{background:" + Палитра.ФонКнопкиКомпозера
+	Части.Добавить(".si-comp-iconbtn{color:" + Палитра.ЦветКнопкиКомпозера + ";}");
+	Части.Добавить(".si-comp-iconbtn:hover{background:" + Палитра.ФонКнопкиКомпозера + ";}");
+	Части.Добавить(".si-comp-mode{background:" + Палитра.ФонКнопкиКомпозера
 		+ ";color:" + Палитра.ЦветКнопкиКомпозера + ";}");
-	Части.Добавить(".si-comp-btn:hover{background:" + Палитра.ФонКнопкиКомпозераНаведение + ";}");
+	Части.Добавить(".si-comp-mode:hover{background:" + Палитра.ФонКнопкиКомпозераНаведение + ";}");
+	Части.Добавить(".si-comp-menu{background:" + Палитра.ФонКомпозера
+		+ ";border-color:" + Палитра.РамкаКомпозера
+		+ ";box-shadow:" + Палитра.ТеньКарточки + ";}");
+	Части.Добавить(".si-comp-menu-item{color:" + Палитра.ТекстКомпозера + ";}");
+	Части.Добавить(".si-comp-menu-item:hover{background:" + Палитра.ФонКнопкиКомпозераНаведение + ";}");
+	Части.Добавить(".si-comp-menu-item-current{color:" + Палитра.ЦветКнопкиКомпозера + ";}");
+	Части.Добавить(".si-comp-model{color:" + Палитра.ТекстКомпозера + ";}");
+	Части.Добавить(".si-comp-tokens{color:" + Палитра.ЦветПодсказкиКомпозера + ";}");
 	Части.Добавить(".si-comp-send{background:" + Палитра.ФонКнопки
 		+ ";color:" + Палитра.ТекстКнопки + ";}");
 	Части.Добавить(".si-comp-send:hover{background:" + Палитра.ФонКнопкиНаведение + ";}");
@@ -444,9 +454,9 @@
 
 КонецФункции
 
-// HTML-документ панели ввода (композера) чата: поле contenteditable для ввода
-// многострочного текста, кнопки-ссылки со схемами htmlattach:/htmlsend:,
-// область чипсов вложений и скрытая ссылка-сигнал для вызова формы из скрипта.
+// HTML-документ панели ввода (композера) чата: многострочное поле ввода,
+// нижняя панель управления (вложение, выбор режима, модель, счётчик токенов,
+// отправка/остановка) и область чипсов вложений.
 //
 // Контейнер композера - отдельное поле HTML-документа формы (ПолеВводаHTML),
 // документ истории чата при этом не затрагивается. Цвета - только палитрой темы
@@ -455,87 +465,116 @@
 //
 // Параметры:
 //  ТемнаяТема - Булево - Истина: тёмная палитра; Ложь - светлая.
+//  ИмяРежима - Строка - представление текущего режима работы для панели.
+//  ИмяМодели - Строка - имя текущей модели для панели.
+//  ТекстТокенов - Строка - статистика токенов для панели; пустая строка - скрыть.
+//  МенюРежимовHTML - Строка - HTML-разметка пунктов выпадающего меню режимов.
 //
 // Возвращаемое значение:
 //  Строка - HTML-документ панели ввода.
-Функция ПолучитьHTMLПанелиВвода(Знач ТемнаяТема = Ложь) Экспорт
+Функция ПолучитьHTMLПанелиВвода(Знач ТемнаяТема,
+	Знач ИмяРежима,
+	Знач ИмяМодели,
+	Знач ТекстТокенов,
+	Знач МенюРежимовHTML) Экспорт
 
-	ИконкаОтправить = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAC8UlEQVR4nIVTW0hUQRj+Z845nt1VSy"
-		+ "swy1TUWs0WM81urts+JFIgSm1miZWCQqAFWUEZu2uUlj0kvYj0kKYFawaR2YVQt+hiGILX1rsUSLkkXlb3ds7EnNx9Set7mZnv5/"
-		+ "/+6yD4JwjS6QDTW2MjEjxs0imLehECCxg0I0fLuemB4HZNOzabtW4Pl5b5KWQRrc92sexpOxJCF7h1vli0vvEKECDIoGlnjOb9Ag"
-		+ "AilCuqSuN/Nt9JXxD4wjnCal08nsT+wv0A+bjph3tjK4sXClkTmBgAHSBAAphBiliwszvRJazKtzYwOsITGScTWhRoXt3yMuYDtS"
-		+ "ek9x5BnIg3b+t87s3gmtq8yTmzIcvm4vIWRBTt5Jgut8JeI5P3N9WY060nMh8Ez7rjxGc7VFOJH4fMAkMmul4oc9jbMd0Z7kW/w8"
-		+ "5v3AHwAYHlHU0+iqlj1R17uj3iWXu7UsXp4FcK30mtrr/PNs0qkgk3c1Uy3godnKsLJqQiYqL5fOUBX49TURThpXKSug/lx9tIjm"
-		+ "bESN8HU/qK07QWKyF6TKeEnWGTW6b8Ri5yhI0Nqq4dNyiHyot3PQ26O4wcJbv7M/0coc08N2moN0fqqQDnRnmcw/0YIaOo0QDj7c"
-		+ "HNvHv+4vuUPJedK3FjtAbz+IlNYI7C6sXrlZ1RZXS0I+qOMId97SgXOJv48HXCF53OxEjj00Mb690BAviGypJdHvFr1hA19pZyJ8"
-		+ "PGZPTMjR8oPb598DshgGj6lMMIEDECXZglIUTgco/ykeA7msrakbpU1akKnwh3AgEkczG5chDqEQKi1wCz4vrqt/b6SKMNsbQaQy"
-		+ "3v6P1SbE/cuegxclb7WenZVikD+AuIQH+slBEOsJ7xEwKTy1TtKoZwGbzgGq5qS7JQZyMgcQUBAGo0AeArvfu+ini+Xj4T2eBjk+"
-		+ "fwRKxbqt3rt6wARR8YCI1EIiYugJ1Tyu3+UShoqvbPPzFI0f8LExCpURWRA8aKiMFm2ntP7R78BghQNwL08+IGAAAAAElFTkSuQm"
-		+ "CC";
-	ИконкаПрикрепить = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADUElEQVR4nHWSa0wUVxiGv3NmdnZYlu"
-		+ "WikAXdRbYFAYOXuMFUXVcRUyPVaHG8BEGamGC8/lB/GTOsMWjTNmljWqOpNBU1yNKGIBWKRBTXGPFGlxQUm4AsgiJG9zLMLnM5Zt"
-		+ "ZovX6/TnLO877fyfsi+NQQggBpB0S+WPtgjwjGbYSh0iSa9BtY/3e3T2T9RniC8cdYHniswZrGijWP6nVKQhWSw82S6N+rQxPXRX"
-		+ "Vyddbm/34AF1I/hHkeAxBMCKAVTl9rweLRZxx3IfntNzNLuxbayp6TmeX/rkfvO7ugkgBGpNwx1BSQGEdIrcnAhmVTscmcPRb+u6"
-		+ "UzbpMAbqTMKu07ixCVg9+HtbUr5gw2UuPMIueyny3xccXbVdn8jzgunTJSCy5xiW1Gp7OdxiK6LgXlqVEBAgQBVEb/vDNn4AIK6Q"
-		+ "uT889ldLaV7makpIMMefJl5rQpcSDh2YHhKdyVK0tkVlXsRoQe0xpcCYBcFFKVGYONMbLeqRQ0WEcuLd+q16cejCT0ftV01d76NX"
-		+ "tzgQEMlCyHO+ctupxJi4llbOzoRrwO3FiDqzKGGtiIoSCBa0qHawUVk1DqIZq9t+rMZftfRfkeBwpnehg1cCAtbXAskc3zkrBw8m"
-		+ "J9Xm0068OpPacoJYkT8ryfkcfpmxliqRISe9Yc9tgbSvI9DjWS2+FXXvBqQvuxGGr1Q6IX6htarWUcRyj0o+3uN3QwpfqpsWu6Qp"
-		+ "spnZjSE0kaXVXlnXt+R77HgSdyOvyyn580/+IvvpvFQyEyXtfcZS3jgFBuABXHhkx7aFqodfUX9cUh1k4rE6rup7nNu7JuLYwZy+"
-		+ "1QxIAru6TlqHi72KeTBXcU5l7BWksxJRGzkdF5eSA0sQ43Yh26oy9/JCRJlqtYCX5vyvIeG6nmnkhB8c+z3emlUWf3K1hLEOspGF"
-		+ "CD0jwXINnWVhgK555fysarW5jJz+Z/+zB9X6jXNgtDsObXB5YSHgh+7fymfTVWb9Efpqek+vPule+0MrfdXGnpazlSWBf/f1c+nG"
-		+ "gKp9PuHTKJ5v0Bnf90EIQbgGOzJ9TYCj/9vF2Z07t6pGmldBxARm87v546qKM0kVrb/Q1nkn3dv6f4IidThvuPThvYC2+K/nF37e"
-		+ "YlVvd6AmxZ8e4AAAAASUVORK5CYII=";
-	ИконкаОстановить = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADNUlEQVR4nIWTW2xUVRSG19rnnH06Fy"
-		+ "gZkaY0lIktF2sRmhCqwaagRnmRNEDLLcaWkKoQAkQuMUGasaYGvKXR+NRE+yCRCspDAwOBEC8PmtCAxLZSiu3UqA2hpMOc0zmXvf"
-		+ "cyexgj+sJK9stKvn+t/a+1EIrRDGR8BSi3vHSibGZq9W7HsJooBo+FFrM8oAyP0fl58d8/PtNTPwJACIAaI3wQbl356y4yEsccQ9"
-		+ "y9h95ZwWEo4KTIxmosia4TBq+S5Bwf+LLyCAExLQAa1iJtVUPH25dmqW1VZt/ljkYT/he6Uv2msS3LNk4FK7f+0Y860XyfhTeWX2"
-		+ "87/Pg07Vz0YwM8JJ7b/N3ip7fdCZ/ZPtJVEN7/VF/CnKz7CyJB6r3hJ7p21V1b53uPHpomP+ZZggmOoCKoWCweYOROT/pMbe/zm6"
-		+ "9tcIKy0xzHF7P45JKdli/z3sKLH3QAMduPHo0po9xkqt9i7AISSzNk/bZhAHrxTuggdvHkiq+V6w77+cRhMxJGmxWjc13pvT7AXj"
-		+ "jgjdjMmEyfvLGi88HWt704ms065kFIodLmR8XIKVDmqybkxQJ7Dl4o+kSWJKUUn9XYSGZyHMzxZIEXJDKlhodUtJRm81+uC2UlTB"
-		+ "sALKXHSQCIYBOAVABrvv23ejIJMBEAhKLIa4lQkKkAzIhpTkhXVGlVrcHJYMLwc0cBha4MGQD92teMZjmZhb3RX8DcjVpAlcVP5l"
-		+ "89iHn7yO31P5VBb2tQmhz7noXxslxJ7pQHyEMLmeDgSV661g1z5RVNlclUClXTspuDYMorjNU5PRG0rfmX6g+lABXxe51CBhOhEz"
-		+ "wrPK8hnPFXh45YS07g29x9S8M7GgY2zjKiNZGSqXcLDX1WOfjyN4849OmSgfUPW6RXai8vff3JSdW+avjtQqJPrzIC9MwbOnY6MU"
-		+ "2fV9x6c093t/b2v0GAB2pGW/csvC1fq86c0Iw+g4IpWqQFUfZWDO7g/tyP8ky4rjVz3pXyZwEolK1qCOMvCMYXuEbunQ9vVnd2EL"
-		+ "HUP9d4X6TPaIEW+X7jF3Nn36rfLQXbJA2jKmBk5kmNSZvSsvzP7tQPDb+RnkLxnP8Gwxl0HRihlmcAAAAASUVORK5CYII=";
+	ИконкаСкрепки =
+		"<svg xmlns=""http://www.w3.org/2000/svg"" width=""18"" height=""18"" viewBox=""0 0 24 24"""
+		+ " fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linecap=""round"" stroke-linejoin=""round"">"
+		+ "<path d=""M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48""></path>"
+		+ "</svg>";
+	ИконкаОтправить =
+		"<svg xmlns=""http://www.w3.org/2000/svg"" width=""18"" height=""18"" viewBox=""0 0 24 24"""
+		+ " fill=""none"" stroke=""currentColor"" stroke-width=""2.4"" stroke-linecap=""round"" stroke-linejoin=""round"">"
+		+ "<path d=""M12 19V5""></path><path d=""M5 12l7-7 7 7""></path></svg>";
+	ИконкаОстановить =
+		"<svg xmlns=""http://www.w3.org/2000/svg"" width=""16"" height=""16"" viewBox=""0 0 24 24"""
+		+ " fill=""currentColor""><rect x=""6"" y=""6"" width=""12"" height=""12"" rx=""2""></rect></svg>";
+	ИконкаСтрелкиВниз =
+		"<svg xmlns=""http://www.w3.org/2000/svg"" width=""10"" height=""10"" viewBox=""0 0 24 24"""
+		+ " fill=""none"" stroke=""currentColor"" stroke-width=""3"" stroke-linecap=""round"" stroke-linejoin=""round"">"
+		+ "<path d=""M6 9l6 6 6-6""></path></svg>";
+
+	Если ПустаяСтрока(ИмяРежима) Тогда
+		ТекстРежима = "Режим не выбран";
+	Иначе
+		ТекстРежима = ИмяРежима;
+	КонецЕсли;
+	Если ПустаяСтрока(ИмяМодели) Тогда
+		ТекстМодели = "Модель не выбрана";
+	Иначе
+		ТекстМодели = ИмяМодели;
+	КонецЕсли;
+
+	ТекстРежимаHTML = СИ_МаркдаунHTML.ЭкранироватьHTML(ТекстРежима);
+	ТекстМоделиHTML = СИ_МаркдаунHTML.ЭкранироватьHTML(ТекстМодели);
+	ТекстМоделиАтрибут = СИ_МаркдаунHTML.ЭкранироватьАтрибут(ТекстМодели);
+
+	Если ПустаяСтрока(ТекстТокенов) Тогда
+		БлокТокенов = "<span id=""siComposerTokens"" class=""si-comp-info si-comp-tokens"" style=""display:none""></span>";
+	Иначе
+		БлокТокенов = "<span id=""siComposerTokens"" class=""si-comp-info si-comp-tokens"""
+			+ " style=""display:inline-block"" title=""" + СИ_МаркдаунHTML.ЭкранироватьАтрибут(ТекстТокенов) + """>"
+			+ СИ_МаркдаунHTML.ЭкранироватьHTML(ТекстТокенов) + "</span>";
+	КонецЕсли;
 
 	СтилиРазметки =
 		"html,body{height:100%;margin:0;padding:0;}"
 		+ "body{overflow:hidden;font-family:'Roboto','Segoe UI','Segoe UI Emoji','Segoe UI Symbol',Arial,sans-serif;font-size:14px;padding-right:6px;box-sizing:border-box;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}"
 		+ "a{text-decoration:none;}"
-		+ ".si-comp{box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;border-style:solid;border-width:1px;border-radius:12px;padding:3px 4px;}"
-		+ ".si-comp-disabled .si-comp-att{opacity:0.55;}"
-		+ ".si-comp-disabled .si-comp-inputwrap{opacity:0.55;}"
-		+ ".si-comp-disabled .si-comp-btn{opacity:0.55;}"
+		+ ".si-comp{box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;border-style:solid;border-width:1px;border-radius:16px;padding:14px 10px 14px 14px;}"
+		+ ".si-comp-disabled .si-comp-att,.si-comp-disabled .si-comp-inputwrap,.si-comp-disabled .si-comp-bar{opacity:0.55;}"
 		+ ".si-comp-disabled .si-comp-stop{opacity:1;}"
-		+ ".si-comp-att{display:none;margin:0 0 4px 0;max-height:44px;overflow-y:auto;}"
+		+ ".si-comp-att{display:none;flex:0 0 auto;margin:0 0 5px 0;max-height:44px;overflow-y:auto;}"
 		+ ".si-comp-chip{display:inline-block;vertical-align:middle;margin:0 4px 4px 0;border-radius:999px;padding:2px 8px 2px 10px;font-size:12px;border-style:solid;border-width:1px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
 		+ ".si-comp-chip-x{text-decoration:none;cursor:pointer;font-weight:700;margin-left:4px;}"
-		+ ".si-comp-row{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}"
-		+ ".si-comp-inputwrap{position:relative;flex:1 1 auto;min-height:44px;display:flex;flex-direction:column;}"
-		+ ".si-comp-input{position:relative;z-index:1;display:block;flex:1 1 auto;width:100%;height:44px;min-height:44px;margin:0;overflow-y:auto;outline:none;border:none;background:transparent;color:inherit;font-family:inherit;font-size:14px;line-height:1.4;padding:4px 6px;box-sizing:border-box;resize:none;cursor:text;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;}"
-		+ ".si-comp-btns{display:flex;flex-direction:row;justify-content:flex-end;align-items:center;margin-top:1px;padding-right:18px;box-sizing:border-box;white-space:nowrap;}"
-		+ ".si-comp-btn{display:inline-block;text-decoration:none;cursor:pointer;border-radius:9px;padding:4px 12px;font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0.4px;margin-left:6px;text-align:center;}"
-		+ ".si-comp-btn-icon{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:5px;border:0;}"
-		+ ".si-comp-send{font-weight:700;}"
+		+ ".si-comp-inputwrap{position:relative;flex:1 1 auto;min-height:34px;display:flex;flex-direction:column;}"
+		+ ".si-comp-input{position:relative;z-index:1;display:block;flex:1 1 auto;width:100%;height:86px;min-height:34px;max-height:126px;margin:0;overflow-y:auto;outline:none;border:none;background:transparent;color:inherit;font-family:inherit;font-size:14px;line-height:1.45;padding:2px 2px 2px 0;box-sizing:border-box;resize:none;cursor:text;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;}"
+		+ ".si-comp-bar{display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-height:40px;margin-top:4px;}"
+		+ ".si-comp-left{display:flex;flex-direction:row;align-items:center;min-width:0;flex:0 1 auto;}"
+		+ ".si-comp-right{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;min-width:0;flex:1 1 auto;margin-left:8px;}"
+		+ ".si-comp-iconbtn{position:relative;display:block;width:30px;height:30px;border-radius:8px;cursor:pointer;flex:0 0 auto;}"
+		+ ".si-comp-iconbtn svg{position:absolute;left:6px;top:6px;display:block;width:18px;height:18px;}"
+		+ ".si-comp-modebox{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;margin-left:4px;}"
+		+ ".si-comp-mode{display:inline-flex;align-items:center;max-width:100%;height:30px;padding:0 8px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;white-space:nowrap;box-sizing:border-box;}"
+		+ ".si-comp-mode-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px;}"
+		+ ".si-comp-caret{display:inline-flex;align-items:center;flex:0 0 auto;margin-left:5px;opacity:0.75;}"
+		+ ".si-comp-menu{position:absolute;left:0;bottom:34px;display:none;min-width:150px;max-width:260px;max-height:56px;overflow-y:auto;border-style:solid;border-width:1px;border-radius:10px;padding:4px 0;z-index:10;box-sizing:border-box;}"
+		+ ".si-comp-menu-item{display:block;padding:3px 10px;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;cursor:pointer;}"
+		+ ".si-comp-info{font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}"
+		+ ".si-comp-tokens{display:none;flex:0 1 auto;max-width:360px;margin-left:8px;}"
+		+ ".si-comp-model{flex:0 1 auto;font-size:14px;font-weight:600;max-width:280px;margin-left:8px;}"
+		+ ".si-comp-send{position:relative;display:block;width:34px;height:34px;border-radius:50%;cursor:pointer;flex:0 0 auto;margin-left:8px;}"
+		+ ".si-comp-send svg{position:absolute;left:8px;top:8px;display:block;width:18px;height:18px;}"
 		+ ".si-comp-stop{display:none;}"
-		+ ".si-comp-send .si-comp-btn-icon{-webkit-filter:brightness(0) invert(1);filter:brightness(0) invert(1);}"
 		+ ".si-comp-sig{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;}";
 
 	Разметка =
-		"<div id=""siComposer"" class=""si-comp"">"
+		"<div id=""siComposer"" class=""si-comp"" onclick=""siComposerRootClick(event)"">"
 		+ "<div id=""siComposerAttach"" class=""si-comp-att""></div>"
-		+ "<div class=""si-comp-row"">"
 		+ "<div class=""si-comp-inputwrap"" contenteditable=""true"" draggable=""true"" onclick=""siComposerClick(event)"" ondrop=""siComposerDrop(event)"">"
-		+ "<textarea id=""siComposerInput"" class=""si-comp-input"" tabindex=""0"" placeholder=""Введите сообщение... Enter — отправить, Alt+Enter — новая строка. Файл можно перетащить сюда или вставить из буфера обмена."""
+		+ "<textarea id=""siComposerInput"" class=""si-comp-input"" tabindex=""0"""
+		+ " placeholder=""Введите сообщение... Enter — отправить, Alt+Enter — новая строка. Файлы можно перетащить сюда или вставить из буфера обмена."""
+		+ " title=""Enter — отправить, Alt+Enter — новая строка. Файл можно перетащить сюда или вставить из буфера обмена."""
 		+ " onkeydown=""siComposerKeyDown(event)"" onpaste=""siComposerPaste(event)""></textarea>"
 		+ "</div>"
-		+ "<div class=""si-comp-btns"">"
-		+ "<a id=""siComposerStop"" class=""si-comp-btn si-comp-send si-comp-stop"" href=""htmlstop:"" title=""Остановить диалог"">"
-		+ "<img class=""si-comp-btn-icon"" alt="""" src=""" + ИконкаОстановить + """>Остановить</a>"
-		+ "<a id=""siComposerSend"" class=""si-comp-btn si-comp-send"" href=""htmlsend:"" title=""Отправить (Enter)"">"
-		+ "<img class=""si-comp-btn-icon"" alt="""" src=""" + ИконкаОтправить + """>Отправить</a>"
-		+ "<a class=""si-comp-btn"" href=""htmlattach:"" title=""Прикрепить файл"">"
-		+ "<img class=""si-comp-btn-icon"" alt="""" src=""" + ИконкаПрикрепить + """>Прикрепить</a>"
+		+ "<div class=""si-comp-bar"">"
+		+ "<div class=""si-comp-left"">"
+		+ "<a class=""si-comp-iconbtn"" href=""htmlattach:"" title=""Прикрепить файл"" aria-label=""Прикрепить файл"">" + ИконкаСкрепки + "</a>"
+		+ "<div class=""si-comp-modebox"">"
+		+ "<a id=""siComposerMode"" class=""si-comp-mode"" href=""htmlnoop:"" onclick=""siToggleModeMenu(event);return false;"" title=""Выбрать режим работы"">"
+		+ "<span id=""siComposerModeName"" class=""si-comp-mode-name"">" + ТекстРежимаHTML + "</span>"
+		+ "<span class=""si-comp-caret"">" + ИконкаСтрелкиВниз + "</span>"
+		+ "</a>"
+		+ "<div id=""siComposerModeMenu"" class=""si-comp-menu"" style=""display:none"">" + МенюРежимовHTML + "</div>"
+		+ "</div>"
+		+ "<span id=""siComposerModel"" class=""si-comp-info si-comp-model"""
+		+ " title=""" + ТекстМоделиАтрибут + """>" + ТекстМоделиHTML + "</span>"
+		+ БлокТокенов
+		+ "</div>"
+		+ "<div class=""si-comp-right"">"
+		+ "<a id=""siComposerStop"" class=""si-comp-send si-comp-stop"" href=""htmlstop:"" title=""Остановить диалог"">" + ИконкаОстановить + "</a>"
+		+ "<a id=""siComposerSend"" class=""si-comp-send"" href=""htmlsend:"" title=""Отправить (Enter)"">" + ИконкаОтправить + "</a>"
 		+ "</div>"
 		+ "</div>"
 		+ "<a id=""siComposerSignal"" class=""si-comp-sig"" href=""htmlnoop:"">.</a>"
@@ -596,6 +635,7 @@
 		+ "return 'ok';"
 	+ "}"
 	+ "function siComposerClick(ev){"
+		+ "siHideModeMenu();"
 		+ "var el=siComposerInputEl();if(!el){return;}"
 		+ "if(siComposerEnabled&&document.activeElement!==el){try{if(window.focus){window.focus();}el.focus();}catch(e){}}}"
 	+ "function siSetComposerEnabled(enabled){"
@@ -608,16 +648,51 @@
 		+ "if(!siComposerEnabled){for(var i=0;i<siFileQueue.length;i++){siFileQueue[i]=null;}}"
 		+ "return 'ok';"
 	+ "}"
+	+ "function siToggleModeMenu(ev){"
+		+ "if(ev){try{if(ev.preventDefault){ev.preventDefault();}if(ev.stopPropagation){ev.stopPropagation();}}catch(e){}}"
+		+ "var m=document.getElementById('siComposerModeMenu');if(!m){return false;}"
+		+ "m.style.display=(m.style.display==='block')?'none':'block';"
+		+ "return false;}"
+	+ "function siHideModeMenu(){"
+		+ "var m=document.getElementById('siComposerModeMenu');if(m){m.style.display='none';}"
+		+ "return 'ok';}"
+	+ "function siComposerRootClick(ev){"
+		+ "var m=document.getElementById('siComposerModeMenu');if(!m||m.style.display!=='block'){return;}"
+		+ "var e=ev||window.event;var t=e&&e.target?e.target:null;"
+		+ "if(t&&(m===t||(m.contains&&m.contains(t)))){return;}"
+		+ "siHideModeMenu();}"
+	+ "function siSetComposerMode(name){"
+		+ "var el=document.getElementById('siComposerModeName');if(!el){return 'noel';}"
+		+ "var t=(name===null||name===undefined)?'':String(name);"
+		+ "el.textContent=(t==='')?'Режим не выбран':t;"
+		+ "el.title=el.textContent;"
+		+ "var m=document.getElementById('siComposerModeMenu');"
+		+ "if(m){m.style.display='none';var items=m.getElementsByTagName('a');for(var i=0;i<items.length;i++){"
+		+ "items[i].className=(items[i].textContent===el.textContent)?'si-comp-menu-item si-comp-menu-item-current':'si-comp-menu-item';}}"
+		+ "return 'ok';}"
+	+ "function siSetComposerModel(name){"
+		+ "var el=document.getElementById('siComposerModel');if(!el){return 'noel';}"
+		+ "var t=(name===null||name===undefined)?'':String(name);"
+		+ "if(t===''){t='Модель не выбрана';}"
+		+ "el.textContent=t;el.title=t;"
+		+ "return 'ok';}"
+	+ "function siSetComposerTokens(text){"
+		+ "var el=document.getElementById('siComposerTokens');if(!el){return 'noel';}"
+		+ "var t=(text===null||text===undefined)?'':String(text);"
+		+ "if(t===''){el.textContent='';el.title='';el.style.display='none';return 'ok';}"
+		+ "el.textContent=t;el.title=t;el.style.display='inline-block';"
+		+ "return 'ok';}"
 	+ "function siSetStopVisible(visible){"
 		+ "var s=String(visible);var show=(s==='1'||s==='true');"
 		+ "var stop=document.getElementById('siComposerStop');var send=document.getElementById('siComposerSend');"
-		+ "if(stop){stop.style.display=show?'inline-block':'none';}"
-		+ "if(send){send.style.display=show?'none':'inline-block';}"
+		+ "if(stop){stop.style.display=show?'block':'none';}"
+		+ "if(send){send.style.display=show?'none':'block';}"
 		+ "return 'ok';"
 	+ "}"
 	+ "function siComposerKeyDown(ev){"
 		+ "var e=ev||window.event;"
 		+ "var k=e.keyCode||e.which||0;"
+		+ "if(k===27){siHideModeMenu();return true;}"
 		+ "if(k===13){"
 			+ "if(e.preventDefault){e.preventDefault();}if(e.stopPropagation){e.stopPropagation();}"
 			+ "if(!siComposerEnabled){return false;}"

@@ -1450,7 +1450,6 @@
     <event>OnOpen</event>
     <name>ПриОткрытии</name>
   </handlers>
-  <autoSaveDataInSettings>Use</autoSaveDataInSettings>
   <saveWindowSettings>true</saveWindowSettings>
   <autoUrl>true</autoUrl>
   <group>Auto</group>

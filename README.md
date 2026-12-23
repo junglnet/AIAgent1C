@@ -1,6 +1,6 @@
-# AI Агент1С
+# ИИ Агент для 1С
 
-AI-агент на платформе **1С:Enterprise** в виде **расширения** конфигурации: агентский цикл
+ИИ-агент на платформе **1С:Enterprise** в виде **расширения** конфигурации: агентский цикл
 с вызовом инструментов (function calling), MCP-клиент, память диалога и интерактивный
 HTML-чат. Работа с моделью — через любой OpenAI-совместимый endpoint
 (`/v1/chat/completions`).
@@ -10,19 +10,8 @@ HTML-чат. Работа с моделью — через любой OpenAI-с�
 ## Ссылки
 
 - **Сайт проекта** — <https://strongowl.ru/>: описание возможностей, скриншоты, кейсы.
-- **Скачать готовую сборку** (.cfe) — <https://strongowl.ru/downloads/AIAgent1C_last.cfe>.
-- **GitHub-репозиторий** — <https://github.com/junglnet/AIAgent1C>.
-- **Инструкции** — <https://strongowl.ru/docs.html>
-  ([установка](https://strongowl.ru/docs/install.html),
-  [профиль подключения](https://strongowl.ru/docs/connection.html),
-  [режим работы](https://strongowl.ru/docs/modes.html),
-  [инструменты](https://strongowl.ru/docs/tools.html),
-  [MCP-серверы](https://strongowl.ru/docs/mcp.html),
-  [обслуживание](https://strongowl.ru/docs/maintenance.html)).
-- **Поддержка** — <https://strongowl.ru/support.html>.
-- **Услуги** (внедрение, консультации, заказ инструментов) — <https://strongowl.ru/services.html>.
-- **Контакты** — <https://strongowl.ru/contacts.html>, [info@strongowl.ru](mailto:info@strongowl.ru),
-  Telegram: <https://t.me/strongowlai>.
+- **Инструкции** — <https://strongowl.ru/docs>
+- **Поддержка** — <https://strongowl.ru/support>.
 
 ## Возможности
 
@@ -54,8 +43,9 @@ HTML-чат. Работа с моделью — через любой OpenAI-с�
 
 ## Установка и быстрый старт
 
-Готовую сборку можно [скачать с сайта](https://strongowl.ru/downloads/AIAgent1C_last.cfe);
-пошаговая инструкция по подключению `.cfe` через Конфигуратор —
+<https://github.com/junglnet/AIAgent1C/releases>
+
+Пошаговая инструкция по подключению `.cfe` через Конфигуратор —
 в разделе [«Установка»](https://strongowl.ru/docs/install.html)
 (занимает около 15 минут: Конфигурация → Расширения конфигурации →
 Загрузить расширение из файла, затем «Обновить конфигурацию базы данных»).

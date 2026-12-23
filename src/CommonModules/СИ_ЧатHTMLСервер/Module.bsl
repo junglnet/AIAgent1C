@@ -32,13 +32,13 @@
 		+ "<style>"
 		+ "html,body{height:100%;margin:0;}"
 		+ "html{overflow:hidden;background-repeat:repeat;background-position:0 0;}"
-		+ "body{overflow-y:auto;box-sizing:border-box;padding:10px;font-size:14px;}"
+		+ "body{overflow-y:auto;box-sizing:border-box;padding:10px;font-size:14px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}"
 		+ "html,body{scroll-behavior:smooth;}"
-		+ "body,div,span,p,td,th,li{font-family:'Segoe UI','Segoe UI Emoji','Segoe UI Symbol',Arial,sans-serif !important;}"
+		+ "body,div,span,p,td,th,li{font-family:'Roboto','Segoe UI','Segoe UI Emoji','Segoe UI Symbol',Arial,sans-serif !important;}"
 		+ "a.chatbtn{display:inline-block;vertical-align:middle;text-decoration:none;cursor:pointer;"
 		+ "border-radius:8px;padding:10px 16px 10px 16px;"
 		+ "font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;line-height:1.4;text-align:left;"
-		+ "font-family:'Segoe UI','Segoe UI Emoji','Segoe UI Symbol',Arial,sans-serif;}"
+		+ "font-family:'Roboto','Segoe UI','Segoe UI Emoji','Segoe UI Symbol',Arial,sans-serif;}"
 		+ "a.chatbtn span{background:transparent;color:inherit;display:inline;padding:0;}"
 		+ "a.si-link-totable{display:inline-block;vertical-align:middle;text-decoration:none;cursor:pointer;"
 		+ "font-size:13px;font-weight:600;line-height:1.4;}"
@@ -46,7 +46,7 @@
 		+ "a.chatbtnopt{display:block;text-decoration:none;cursor:pointer;"
 		+ "border-radius:8px;padding:7px 14px;"
 		+ "font-size:14px;font-weight:600;line-height:1.4;white-space:normal;word-wrap:break-word;overflow-wrap:break-word;text-align:left;"
-		+ "font-family:'Segoe UI','Segoe UI Emoji','Segoe UI Symbol',Arial,sans-serif;}"
+		+ "font-family:'Roboto','Segoe UI','Segoe UI Emoji','Segoe UI Symbol',Arial,sans-serif;}"
 		+ ".si-start-tips a.chatbtnopt{display:inline-block;vertical-align:top;margin:0 8px 8px 0;letter-spacing:0.3px;}"
 		+ ".si-msg{display:flex;margin-bottom:10px;}"
 		+ ".si-msg-user{justify-content:flex-end;}"
@@ -245,6 +245,23 @@
 	Части.Добавить(".si-chart-label,.si-chart-value,.si-chart-legend{fill:"
 		+ Палитра.ЦветПодписейДиаграммы + ";}");
 	Части.Добавить(".si-chart-svg-title{fill:" + Палитра.ЦветЗаголовкаДиаграммы + ";}");
+	Части.Добавить(".si-comp{background:" + Палитра.ФонКомпозера
+		+ ";border-color:" + Палитра.РамкаКомпозера
+		+ ";color:" + Палитра.ТекстКомпозера + ";}");
+	Части.Добавить(".si-comp-input{color:" + Палитра.ТекстКомпозера + ";}");
+	Части.Добавить(".si-comp-input::-webkit-input-placeholder{color:" + Палитра.ЦветПодсказкиКомпозера + ";}");
+	Части.Добавить(".si-comp-input::placeholder{color:" + Палитра.ЦветПодсказкиКомпозера + ";}");
+	Части.Добавить(".si-comp-btn{background:" + Палитра.ФонКнопкиКомпозера
+		+ ";color:" + Палитра.ЦветКнопкиКомпозера + ";}");
+	Части.Добавить(".si-comp-btn:hover{background:" + Палитра.ФонКнопкиКомпозераНаведение + ";}");
+	Части.Добавить(".si-comp-send{background:" + Палитра.ФонКнопки
+		+ ";color:" + Палитра.ТекстКнопки + ";}");
+	Части.Добавить(".si-comp-send:hover{background:" + Палитра.ФонКнопкиНаведение + ";}");
+	Части.Добавить(".si-comp-send:active{background:" + Палитра.ФонКнопкиНажатие + ";}");
+	Части.Добавить(".si-comp-chip{background:" + Палитра.ФонЧипаКомпозера
+		+ ";border-color:" + Палитра.РамкаЧипаКомпозера
+		+ ";color:" + Палитра.ТекстЧипаКомпозера + ";}");
+	Части.Добавить(".si-comp-chip-x{color:" + Палитра.ЦветКрестикаЧипа + ";}");
 
 	Возврат СтрСоединить(Части, "");
 
@@ -423,6 +440,324 @@
 		+ "s.parentNode.replaceChild(n,s);"
 		+ "if(stops){siPaintRoles(document,stops);}"
 		+ "return 'ok';}"
+	+ "</script>";
+
+КонецФункции
+
+// HTML-документ панели ввода (композера) чата: поле contenteditable для ввода
+// многострочного текста, кнопки-ссылки со схемами htmlattach:/htmlsend:,
+// область чипсов вложений и скрытая ссылка-сигнал для вызова формы из скрипта.
+//
+// Контейнер композера - отдельное поле HTML-документа формы (ПолеВводаHTML),
+// документ истории чата при этом не затрагивается. Цвета - только палитрой темы
+// (классы si-* в ПолучитьСтилиТемыCSS), скрипт документа истории
+// (ПолучитьСкриптДокументаHTML) подключается для общей функции siSetTheme.
+//
+// Параметры:
+//  ТемнаяТема - Булево - Истина: тёмная палитра; Ложь - светлая.
+//
+// Возвращаемое значение:
+//  Строка - HTML-документ панели ввода.
+Функция ПолучитьHTMLПанелиВвода(Знач ТемнаяТема = Ложь) Экспорт
+
+	ИконкаОтправить = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAC8UlEQVR4nIVTW0hUQRj+Z845nt1VSy"
+		+ "swy1TUWs0WM81urts+JFIgSm1miZWCQqAFWUEZu2uUlj0kvYj0kKYFawaR2YVQt+hiGILX1rsUSLkkXlb3ds7EnNx9Set7mZnv5/"
+		+ "/+6yD4JwjS6QDTW2MjEjxs0imLehECCxg0I0fLuemB4HZNOzabtW4Pl5b5KWQRrc92sexpOxJCF7h1vli0vvEKECDIoGlnjOb9Ag"
+		+ "AilCuqSuN/Nt9JXxD4wjnCal08nsT+wv0A+bjph3tjK4sXClkTmBgAHSBAAphBiliwszvRJazKtzYwOsITGScTWhRoXt3yMuYDtS"
+		+ "ek9x5BnIg3b+t87s3gmtq8yTmzIcvm4vIWRBTt5Jgut8JeI5P3N9WY060nMh8Ez7rjxGc7VFOJH4fMAkMmul4oc9jbMd0Z7kW/w8"
+		+ "5v3AHwAYHlHU0+iqlj1R17uj3iWXu7UsXp4FcK30mtrr/PNs0qkgk3c1Uy3godnKsLJqQiYqL5fOUBX49TURThpXKSug/lx9tIjm"
+		+ "bESN8HU/qK07QWKyF6TKeEnWGTW6b8Ri5yhI0Nqq4dNyiHyot3PQ26O4wcJbv7M/0coc08N2moN0fqqQDnRnmcw/0YIaOo0QDj7c"
+		+ "HNvHv+4vuUPJedK3FjtAbz+IlNYI7C6sXrlZ1RZXS0I+qOMId97SgXOJv48HXCF53OxEjj00Mb690BAviGypJdHvFr1hA19pZyJ8"
+		+ "PGZPTMjR8oPb598DshgGj6lMMIEDECXZglIUTgco/ykeA7msrakbpU1akKnwh3AgEkczG5chDqEQKi1wCz4vrqt/b6SKMNsbQaQy"
+		+ "3v6P1SbE/cuegxclb7WenZVikD+AuIQH+slBEOsJ7xEwKTy1TtKoZwGbzgGq5qS7JQZyMgcQUBAGo0AeArvfu+ini+Xj4T2eBjk+"
+		+ "fwRKxbqt3rt6wARR8YCI1EIiYugJ1Tyu3+UShoqvbPPzFI0f8LExCpURWRA8aKiMFm2ntP7R78BghQNwL08+IGAAAAAElFTkSuQm"
+		+ "CC";
+	ИконкаПрикрепить = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADUElEQVR4nHWSa0wUVxiGv3NmdnZYlu"
+		+ "WikAXdRbYFAYOXuMFUXVcRUyPVaHG8BEGamGC8/lB/GTOsMWjTNmljWqOpNBU1yNKGIBWKRBTXGPFGlxQUm4AsgiJG9zLMLnM5Zt"
+		+ "ZovX6/TnLO877fyfsi+NQQggBpB0S+WPtgjwjGbYSh0iSa9BtY/3e3T2T9RniC8cdYHniswZrGijWP6nVKQhWSw82S6N+rQxPXRX"
+		+ "Vyddbm/34AF1I/hHkeAxBMCKAVTl9rweLRZxx3IfntNzNLuxbayp6TmeX/rkfvO7ugkgBGpNwx1BSQGEdIrcnAhmVTscmcPRb+u6"
+		+ "UzbpMAbqTMKu07ixCVg9+HtbUr5gw2UuPMIueyny3xccXbVdn8jzgunTJSCy5xiW1Gp7OdxiK6LgXlqVEBAgQBVEb/vDNn4AIK6Q"
+		+ "uT889ldLaV7makpIMMefJl5rQpcSDh2YHhKdyVK0tkVlXsRoQe0xpcCYBcFFKVGYONMbLeqRQ0WEcuLd+q16cejCT0ftV01d76NX"
+		+ "tzgQEMlCyHO+ctupxJi4llbOzoRrwO3FiDqzKGGtiIoSCBa0qHawUVk1DqIZq9t+rMZftfRfkeBwpnehg1cCAtbXAskc3zkrBw8m"
+		+ "J9Xm0068OpPacoJYkT8ryfkcfpmxliqRISe9Yc9tgbSvI9DjWS2+FXXvBqQvuxGGr1Q6IX6htarWUcRyj0o+3uN3QwpfqpsWu6Qp"
+		+ "spnZjSE0kaXVXlnXt+R77HgSdyOvyyn580/+IvvpvFQyEyXtfcZS3jgFBuABXHhkx7aFqodfUX9cUh1k4rE6rup7nNu7JuLYwZy+"
+		+ "1QxIAru6TlqHi72KeTBXcU5l7BWksxJRGzkdF5eSA0sQ43Yh26oy9/JCRJlqtYCX5vyvIeG6nmnkhB8c+z3emlUWf3K1hLEOspGF"
+		+ "CD0jwXINnWVhgK555fysarW5jJz+Z/+zB9X6jXNgtDsObXB5YSHgh+7fymfTVWb9Efpqek+vPule+0MrfdXGnpazlSWBf/f1c+nG"
+		+ "gKp9PuHTKJ5v0Bnf90EIQbgGOzJ9TYCj/9vF2Z07t6pGmldBxARm87v546qKM0kVrb/Q1nkn3dv6f4IidThvuPThvYC2+K/nF37e"
+		+ "YlVvd6AmxZ8e4AAAAASUVORK5CYII=";
+	ИконкаОстановить = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADNUlEQVR4nIWTW2xUVRSG19rnnH06Fy"
+		+ "gZkaY0lIktF2sRmhCqwaagRnmRNEDLLcaWkKoQAkQuMUGasaYGvKXR+NRE+yCRCspDAwOBEC8PmtCAxLZSiu3UqA2hpMOc0zmXvf"
+		+ "cyexgj+sJK9stKvn+t/a+1EIrRDGR8BSi3vHSibGZq9W7HsJooBo+FFrM8oAyP0fl58d8/PtNTPwJACIAaI3wQbl356y4yEsccQ9"
+		+ "y9h95ZwWEo4KTIxmosia4TBq+S5Bwf+LLyCAExLQAa1iJtVUPH25dmqW1VZt/ljkYT/he6Uv2msS3LNk4FK7f+0Y860XyfhTeWX2"
+		+ "87/Pg07Vz0YwM8JJ7b/N3ip7fdCZ/ZPtJVEN7/VF/CnKz7CyJB6r3hJ7p21V1b53uPHpomP+ZZggmOoCKoWCweYOROT/pMbe/zm6"
+		+ "9tcIKy0xzHF7P45JKdli/z3sKLH3QAMduPHo0po9xkqt9i7AISSzNk/bZhAHrxTuggdvHkiq+V6w77+cRhMxJGmxWjc13pvT7AXj"
+		+ "jgjdjMmEyfvLGi88HWt704ms065kFIodLmR8XIKVDmqybkxQJ7Dl4o+kSWJKUUn9XYSGZyHMzxZIEXJDKlhodUtJRm81+uC2UlTB"
+		+ "sALKXHSQCIYBOAVABrvv23ejIJMBEAhKLIa4lQkKkAzIhpTkhXVGlVrcHJYMLwc0cBha4MGQD92teMZjmZhb3RX8DcjVpAlcVP5l"
+		+ "89iHn7yO31P5VBb2tQmhz7noXxslxJ7pQHyEMLmeDgSV661g1z5RVNlclUClXTspuDYMorjNU5PRG0rfmX6g+lABXxe51CBhOhEz"
+		+ "wrPK8hnPFXh45YS07g29x9S8M7GgY2zjKiNZGSqXcLDX1WOfjyN4849OmSgfUPW6RXai8vff3JSdW+avjtQqJPrzIC9MwbOnY6MU"
+		+ "2fV9x6c093t/b2v0GAB2pGW/csvC1fq86c0Iw+g4IpWqQFUfZWDO7g/tyP8ky4rjVz3pXyZwEolK1qCOMvCMYXuEbunQ9vVnd2EL"
+		+ "HUP9d4X6TPaIEW+X7jF3Nn36rfLQXbJA2jKmBk5kmNSZvSsvzP7tQPDb+RnkLxnP8Gwxl0HRihlmcAAAAASUVORK5CYII=";
+
+	СтилиРазметки =
+		"html,body{height:100%;margin:0;padding:0;}"
+		+ "body{overflow:hidden;font-family:'Roboto','Segoe UI','Segoe UI Emoji','Segoe UI Symbol',Arial,sans-serif;font-size:14px;padding-right:6px;box-sizing:border-box;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}"
+		+ "a{text-decoration:none;}"
+		+ ".si-comp{box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;border-style:solid;border-width:1px;border-radius:12px;padding:3px 4px;}"
+		+ ".si-comp-disabled .si-comp-att{opacity:0.55;}"
+		+ ".si-comp-disabled .si-comp-inputwrap{opacity:0.55;}"
+		+ ".si-comp-disabled .si-comp-btn{opacity:0.55;}"
+		+ ".si-comp-disabled .si-comp-stop{opacity:1;}"
+		+ ".si-comp-att{display:none;margin:0 0 4px 0;max-height:44px;overflow-y:auto;}"
+		+ ".si-comp-chip{display:inline-block;vertical-align:middle;margin:0 4px 4px 0;border-radius:999px;padding:2px 8px 2px 10px;font-size:12px;border-style:solid;border-width:1px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
+		+ ".si-comp-chip-x{text-decoration:none;cursor:pointer;font-weight:700;margin-left:4px;}"
+		+ ".si-comp-row{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;}"
+		+ ".si-comp-inputwrap{position:relative;flex:1 1 auto;min-height:44px;display:flex;flex-direction:column;}"
+		+ ".si-comp-input{position:relative;z-index:1;display:block;flex:1 1 auto;width:100%;height:44px;min-height:44px;margin:0;overflow-y:auto;outline:none;border:none;background:transparent;color:inherit;font-family:inherit;font-size:14px;line-height:1.4;padding:4px 6px;box-sizing:border-box;resize:none;cursor:text;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;}"
+		+ ".si-comp-btns{display:flex;flex-direction:row;justify-content:flex-end;align-items:center;margin-top:1px;padding-right:18px;box-sizing:border-box;white-space:nowrap;}"
+		+ ".si-comp-btn{display:inline-block;text-decoration:none;cursor:pointer;border-radius:9px;padding:4px 12px;font-size:13px;font-weight:600;line-height:1.2;letter-spacing:0.4px;margin-left:6px;text-align:center;}"
+		+ ".si-comp-btn-icon{display:inline-block;width:16px;height:16px;vertical-align:-3px;margin-right:5px;border:0;}"
+		+ ".si-comp-send{font-weight:700;}"
+		+ ".si-comp-stop{display:none;}"
+		+ ".si-comp-send .si-comp-btn-icon{-webkit-filter:brightness(0) invert(1);filter:brightness(0) invert(1);}"
+		+ ".si-comp-sig{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;}";
+
+	Разметка =
+		"<div id=""siComposer"" class=""si-comp"">"
+		+ "<div id=""siComposerAttach"" class=""si-comp-att""></div>"
+		+ "<div class=""si-comp-row"">"
+		+ "<div class=""si-comp-inputwrap"" contenteditable=""true"" draggable=""true"" onclick=""siComposerClick(event)"" ondrop=""siComposerDrop(event)"">"
+		+ "<textarea id=""siComposerInput"" class=""si-comp-input"" tabindex=""0"" placeholder=""Введите сообщение... Enter — отправить, Alt+Enter — новая строка. Файл можно перетащить сюда или вставить из буфера обмена."""
+		+ " onkeydown=""siComposerKeyDown(event)"" onpaste=""siComposerPaste(event)""></textarea>"
+		+ "</div>"
+		+ "<div class=""si-comp-btns"">"
+		+ "<a id=""siComposerStop"" class=""si-comp-btn si-comp-send si-comp-stop"" href=""htmlstop:"" title=""Остановить диалог"">"
+		+ "<img class=""si-comp-btn-icon"" alt="""" src=""" + ИконкаОстановить + """>Остановить</a>"
+		+ "<a id=""siComposerSend"" class=""si-comp-btn si-comp-send"" href=""htmlsend:"" title=""Отправить (Enter)"">"
+		+ "<img class=""si-comp-btn-icon"" alt="""" src=""" + ИконкаОтправить + """>Отправить</a>"
+		+ "<a class=""si-comp-btn"" href=""htmlattach:"" title=""Прикрепить файл"">"
+		+ "<img class=""si-comp-btn-icon"" alt="""" src=""" + ИконкаПрикрепить + """>Прикрепить</a>"
+		+ "</div>"
+		+ "</div>"
+		+ "<a id=""siComposerSignal"" class=""si-comp-sig"" href=""htmlnoop:"">.</a>"
+		+ "</div>";
+
+	Возврат "<html><head><meta http-equiv=""X-UA-Compatible"" content=""IE=edge"">"
+		+ "<meta charset=""UTF-8"">"
+		+ "<style>" + СтилиРазметки + "</style>"
+		+ ПолучитьСтилиТемыHTML(ТемнаяТема)
+		+ "</head><body>"
+		+ Разметка
+		+ ПолучитьСкриптДокументаHTML()
+		+ ПолучитьСкриптПанелиВводаHTML()
+		+ "</body></html>";
+
+КонецФункции
+
+// Скрипт панели ввода: ввод текста, Enter (отправка), Alt+Enter (новая строка), чистая вставка текста,
+// перетаскивание и вставка картинок из буфера (очередь файлов через FileReader),
+// чипсы вложений и функции моста 1С <-> документ (только строковые аргументы).
+//
+// Возвращаемое значение:
+//  Строка - HTML-блок <script> панели ввода.
+Функция ПолучитьСкриптПанелиВводаHTML() Экспорт
+
+	Возврат
+	"<script>"
+	+ "var siComposerEnabled=true;var siComposerProgrammaticFocus=false;"
+	+ "var siFileQueue=[];"
+	+ "var siFileSeq=0;"
+	+ "function siComposerInputEl(){return document.getElementById('siComposerInput');}"
+	+ "function siPlaceCaretAtEnd(el){"
+		+ "try{if(el.setSelectionRange&&(el.tagName==='TEXTAREA'||el.tagName==='INPUT')){var n=String(el.value||'').length;el.setSelectionRange(n,n);return;}"
+		+ "var r=document.createRange();r.selectNodeContents(el);r.collapse(false);"
+		+ "var s=window.getSelection();if(s){s.removeAllRanges();s.addRange(r);}}catch(e){}"
+	+ "}"
+	+ "function siSetComposerText(text){"
+		+ "var el=siComposerInputEl();if(!el){return 'noinput';}"
+		+ "var t=(text===null||text===undefined)?'':String(text);"
+		+ "el.value=t;"
+		+ "try{siPlaceCaretAtEnd(el);}catch(e){}"
+		+ "return 'ok';"
+	+ "}"
+	+ "function siClearComposer(){return siSetComposerText('');}"
+	+ "function siTakeComposerText(){"
+		+ "var el=siComposerInputEl();if(!el){return '';}"
+		+ "var t=String(el.value||'');"
+		+ "if(t===''){return '';}"
+		+ "t=t.replace(/\u00a0/g,' ').replace(/\r\n/g,'\n').replace(/\r/g,'\n');"
+		+ "t=t.replace(/\n+$/,'');"
+		+ "return t;"
+	+ "}"
+	+ "function siFocusComposer(){"
+		+ "if(!siComposerEnabled){return 'off';}"
+		+ "var el=siComposerInputEl();if(!el){return 'noinput';}"
+		+ "try{siComposerProgrammaticFocus=true;if(window.focus){window.focus();}el.focus();siPlaceCaretAtEnd(el);}catch(e){}"
+		+ "siComposerProgrammaticFocus=false;"
+		+ "return 'ok';"
+	+ "}"
+	+ "function siComposerClick(ev){"
+		+ "var el=siComposerInputEl();if(!el){return;}"
+		+ "if(siComposerEnabled&&document.activeElement!==el){try{if(window.focus){window.focus();}el.focus();}catch(e){}}}"
+	+ "function siSetComposerEnabled(enabled){"
+		+ "var s=String(enabled);"
+		+ "siComposerEnabled=(s==='1'||s==='true');"
+		+ "var root=document.getElementById('siComposer');"
+		+ "if(root){root.className=siComposerEnabled?'si-comp':'si-comp si-comp-disabled';}"
+		+ "var el=siComposerInputEl();"
+		+ "if(el){if(!siComposerEnabled){try{el.blur();}catch(e){}}}"
+		+ "if(!siComposerEnabled){for(var i=0;i<siFileQueue.length;i++){siFileQueue[i]=null;}}"
+		+ "return 'ok';"
+	+ "}"
+	+ "function siSetStopVisible(visible){"
+		+ "var s=String(visible);var show=(s==='1'||s==='true');"
+		+ "var stop=document.getElementById('siComposerStop');var send=document.getElementById('siComposerSend');"
+		+ "if(stop){stop.style.display=show?'inline-block':'none';}"
+		+ "if(send){send.style.display=show?'none':'inline-block';}"
+		+ "return 'ok';"
+	+ "}"
+	+ "function siComposerKeyDown(ev){"
+		+ "var e=ev||window.event;"
+		+ "var k=e.keyCode||e.which||0;"
+		+ "if(k===13){"
+			+ "if(e.preventDefault){e.preventDefault();}if(e.stopPropagation){e.stopPropagation();}"
+			+ "if(!siComposerEnabled){return false;}"
+			+ "if(e.altKey){siInsertNewline();return false;}"
+			+ "siSignal('htmlsend:');"
+			+ "return false;"
+		+ "}"
+		+ "if(!siComposerEnabled){if(e.preventDefault){e.preventDefault();}return false;}"
+		+ "return true;"
+	+ "}"
+	+ "function siInsertNewline(){"
+		+ "try{"
+			+ "var el=siComposerInputEl();if(!el){return;}"
+			+ "var v=String(el.value||'');"
+			+ "var s=el.selectionStart;var t=el.selectionEnd;"
+			+ "if(typeof s!=='number'){s=v.length;}if(typeof t!=='number'){t=s;}"
+			+ "el.value=v.substring(0,s)+'\n'+v.substring(t);"
+			+ "try{el.setSelectionRange(s+1,s+1);}catch(x){}"
+		+ "}catch(x){}"
+	+ "}"
+	+ "function siComposerPaste(ev){"
+		+ "var e=ev||window.event;"
+		+ "if(!siComposerEnabled){if(e.preventDefault){e.preventDefault();}return false;}"
+		+ "var cd=e.clipboardData||window.clipboardData;"
+		+ "if(!cd){return true;}"
+		+ "var files=[];"
+		+ "try{"
+			+ "if(cd.items){for(var i=0;i<cd.items.length;i++){var it=cd.items[i];"
+			+ "if(it.kind==='file'){var f=it.getAsFile?it.getAsFile():null;if(f){files.push(f);}}}}"
+		+ "}catch(x){}"
+		+ "if(!files.length){try{if(cd.files&&cd.files.length){for(var j=0;j<cd.files.length;j++){files.push(cd.files[j]);}}}catch(x){}}"
+		+ "if(files.length){if(e.preventDefault){e.preventDefault();}siAddFiles(files);return false;}"
+		+ "return true;"
+	+ "}"
+	+ "function siComposerDrop(ev){"
+		+ "var e=ev||window.event;"
+		+ "try{if(e.preventDefault){e.preventDefault();}if(e.stopPropagation){e.stopPropagation();}}catch(x){}"
+		+ "if(!siComposerEnabled){return false;}"
+		+ "var files=[];"
+		+ "try{var dt=e.dataTransfer;if(dt&&dt.files){for(var i=0;i<dt.files.length;i++){files.push(dt.files[i]);}}}catch(x){}"
+		+ "if(files.length){siAddFiles(files);}"
+		+ "return false;"
+	+ "}"
+	+ "function siFileExt(type){"
+		+ "var t=String(type||'').toLowerCase();"
+		+ "if(t.indexOf('jpeg')>=0||t.indexOf('jpg')>=0){return 'jpg';}"
+		+ "if(t.indexOf('gif')>=0){return 'gif';}"
+		+ "if(t.indexOf('bmp')>=0){return 'bmp';}"
+		+ "if(t.indexOf('webp')>=0){return 'webp';}"
+		+ "if(t.indexOf('pdf')>=0){return 'pdf';}"
+		+ "return 'png';"
+	+ "}"
+	+ "function siClipboardName(f){"
+		+ "var n=(f&&f.name)?String(f.name):'';"
+		+ "if(n){return n;}"
+		+ "siFileSeq=siFileSeq+1;"
+		+ "return 'clipboard_'+String((new Date()).getTime())+'_'+String(siFileSeq)+'.'+siFileExt(f?f.type:'');"
+	+ "}"
+	+ "function siFileExtFromName(name){"
+		+ "var n=String(name||'').toLowerCase();var p=n.lastIndexOf('.');"
+		+ "if(p>=0&&p<n.length-1){return n.substring(p+1);}"
+		+ "return '';}"
+	+ "function siFileIsMedia(name,type){"
+		+ "var e=siFileExtFromName(name);"
+		+ "if(e){return e==='jpg'||e==='jpeg'||e==='png'||e==='gif'||e==='bmp'||e==='webp'||e==='pdf';}"
+		+ "var t=String(type||'').toLowerCase();"
+		+ "if(!t){return true;}"
+		+ "if(t.indexOf('text/')===0||t.indexOf('json')>=0||t.indexOf('xml')>=0){return false;}"
+		+ "return true;}"
+	+ "function siAddFiles(files){"
+		+ "for(var i=0;i<files.length;i++){"
+			+ "var f=files[i];"
+			+ "var item={name:siClipboardName(f),size:(f&&f.size)?Number(f.size):0,b64:'',ready:false,error:'',taken:false};"
+			+ "var isMedia=siFileIsMedia(item.name,f?f.type:'');"
+			+ "var maxSize=isMedia?15000000:500000;"
+			+ "if(item.size>maxSize){"
+				+ "item.error=isMedia?('Файл слишком большой ('+(item.size/1048576).toFixed(1)+' МБ). Максимальный размер: 15 МБ.'):('Файл слишком большой ('+Math.round(item.size/1024)+' КБ). Максимальный размер: 500 КБ.');"
+				+ "item.ready=true;siFileQueue.push(item);siSignal('htmlfiles:');continue;"
+			+ "}"
+			+ "siFileQueue.push(item);"
+			+ "siReadFileItem(item,f);"
+		+ "}"
+	+ "}"
+	+ "function siReadFileItem(item,f){"
+		+ "try{"
+			+ "var r=new FileReader();"
+			+ "r.onload=function(e){"
+				+ "try{var res=String((e.target&&e.target.result)?e.target.result:'');var p=res.indexOf(',');"
+				+ "item.b64=(p>=0)?res.substring(p+1):res;item.ready=true;siSignal('htmlfiles:');}"
+				+ "catch(x){item.error=String(x);item.ready=true;siSignal('htmlfiles:');}"
+			+ "};"
+			+ "r.onerror=function(){item.error='read';item.ready=true;siSignal('htmlfiles:');};"
+			+ "r.readAsDataURL(f);"
+		+ "}catch(x){item.error=String(x);item.ready=true;siSignal('htmlfiles:');}"
+	+ "}"
+	+ "function siSignal(code){"
+		+ "try{var a=document.getElementById('siComposerSignal');"
+		+ "if(!a){a=document.createElement('a');a.id='siComposerSignal';a.className='si-comp-sig';a.href='htmlnoop:';a.textContent='.';document.body.appendChild(a);}"
+		+ "a.href=code;a.click();}"
+		+ "catch(e){try{window.location.href=code;}catch(e2){}}"
+	+ "}"
+	+ "function siTakeNextReadyFile(){"
+		+ "for(var i=0;i<siFileQueue.length;i++){var it=siFileQueue[i];"
+		+ "if(it&&it.ready&&!it.taken){it.taken=true;return String(i);}}"
+		+ "return '-1';"
+	+ "}"
+	+ "function siGetFileEntry(index){"
+		+ "var i=parseInt(String(index).replace(/[^0-9]/g,''),10);if(isNaN(i)||i<0||i>=siFileQueue.length){return null;}"
+		+ "return siFileQueue[i];"
+	+ "}"
+	+ "function siGetFileMetaName(index){var it=siGetFileEntry(index);return it?String(it.name||''):'';}"
+	+ "function siGetFileMetaSize(index){var it=siGetFileEntry(index);return it?String(it.size||0):'0';}"
+	+ "function siGetFileMetaB64Len(index){var it=siGetFileEntry(index);return it&&it.b64?String(it.b64.length):'0';}"
+	+ "function siGetFileMetaError(index){var it=siGetFileEntry(index);return it?String(it.error||''):'';}"
+	+ "function siGetFileChunk(index,offset,length){"
+		+ "var it=siGetFileEntry(index);if(!it||!it.b64){return '';}"
+		+ "var o=parseInt(String(offset).replace(/[^0-9]/g,''),10);var l=parseInt(String(length).replace(/[^0-9]/g,''),10);"
+		+ "if(isNaN(o)||o<0){o=0;}if(isNaN(l)||l<=0){return '';}"
+		+ "return it.b64.substring(o,o+l);"
+	+ "}"
+	+ "function siFinishFile(index){"
+		+ "var i=Number(index);if(!isNaN(i)&&i>=0&&i<siFileQueue.length){siFileQueue[i]=null;}"
+		+ "return 'ok';"
+	+ "}"
+	+ "function siSetAttachments(names){"
+		+ "var box=document.getElementById('siComposerAttach');if(!box){return 'nobox';}"
+		+ "box.innerHTML='';"
+		+ "var s=(names===null||names===undefined)?'':String(names);"
+		+ "if(s===''){box.style.display='none';return 'ok';}"
+		+ "var arr=s.split('\n');var n=0;"
+		+ "for(var i=0;i<arr.length;i++){"
+			+ "var nm=arr[i];"
+			+ "var chip=document.createElement('span');chip.className='si-comp-chip';"
+			+ "var txt=document.createElement('span');txt.className='si-comp-chip-name';txt.textContent=(nm===''?'файл':nm);"
+			+ "var x=document.createElement('a');x.className='si-comp-chip-x';x.href='htmlattachdel:'+String(i);x.textContent='×';x.title='Удалить вложение';"
+			+ "chip.appendChild(txt);chip.appendChild(x);box.appendChild(chip);n=n+1;"
+		+ "}"
+		+ "box.style.display=(n>0)?'block':'none';"
+		+ "return 'ok';"
+	+ "}"
 	+ "</script>";
 
 КонецФункции
@@ -1345,7 +1680,7 @@
 		БлокРассужденийHTML =
 		"<details open class=""si-reason"">"
 			+ "<summary>Рассуждения модели</summary>"
-			+ "<div style=""margin-top:6px;white-space:normal;word-wrap:break-word;font-family:'Segoe UI',Arial,sans-serif;"">" + ТекстРассуждений + "</div>"
+			+ "<div style=""margin-top:6px;white-space:normal;word-wrap:break-word;font-family:'Roboto','Segoe UI',Arial,sans-serif;"">" + ТекстРассуждений + "</div>"
 		+ "</details>";
 	КонецЕсли;
 
@@ -1859,6 +2194,18 @@
 		Палитра.Вставить("РамкаЧипаВложения", "rgba(255,255,255,0.5)");
 		Палитра.Вставить("ТекстЧипаВложения", "#ffffff");
 
+		Палитра.Вставить("ФонКомпозера", "#1e2129");
+		Палитра.Вставить("РамкаКомпозера", "#2f3440");
+		Палитра.Вставить("ТекстКомпозера", "#e5e7eb");
+		Палитра.Вставить("ЦветПодсказкиКомпозера", "#6b7280");
+		Палитра.Вставить("ФонКнопкиКомпозера", "#2a2f3a");
+		Палитра.Вставить("ФонКнопкиКомпозераНаведение", "#363d4d");
+		Палитра.Вставить("ЦветКнопкиКомпозера", "#93c5fd");
+		Палитра.Вставить("ФонЧипаКомпозера", "#2a2f3a");
+		Палитра.Вставить("РамкаЧипаКомпозера", "#3a4252");
+		Палитра.Вставить("ТекстЧипаКомпозера", "#e5e7eb");
+		Палитра.Вставить("ЦветКрестикаЧипа", "#fca5a5");
+
 		Палитра.Вставить("ЦветИконкиКопииЗадней", "#c084fc");
 		Палитра.Вставить("ЦветИконкиКопииПередней", "#60a5fa");
 
@@ -1966,6 +2313,18 @@
 		Палитра.Вставить("ФонЧипаВложения", "rgba(255,255,255,0.22)");
 		Палитра.Вставить("РамкаЧипаВложения", "rgba(255,255,255,0.5)");
 		Палитра.Вставить("ТекстЧипаВложения", "#ffffff");
+
+		Палитра.Вставить("ФонКомпозера", "#ffffff");
+		Палитра.Вставить("РамкаКомпозера", "#d9d7ec");
+		Палитра.Вставить("ТекстКомпозера", "#1f2937");
+		Палитра.Вставить("ЦветПодсказкиКомпозера", "#94a3b8");
+		Палитра.Вставить("ФонКнопкиКомпозера", "#eef2ff");
+		Палитра.Вставить("ФонКнопкиКомпозераНаведение", "#dbe4ff");
+		Палитра.Вставить("ЦветКнопкиКомпозера", "#1a56db");
+		Палитра.Вставить("ФонЧипаКомпозера", "#eef2f7");
+		Палитра.Вставить("РамкаЧипаКомпозера", "#d8dee9");
+		Палитра.Вставить("ТекстЧипаКомпозера", "#374151");
+		Палитра.Вставить("ЦветКрестикаЧипа", "#b91c1c");
 
 		Палитра.Вставить("ЦветИконкиКопииЗадней", "#a855f7");
 		Палитра.Вставить("ЦветИконкиКопииПередней", "#3b82f6");

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mdclass:CommonModule xmlns:mdclass="http://g5.1c.ru/v8/dt/metadata/mdclass" uuid="8dd71120-56c6-4702-b1f3-aa017b74c69b">
+  <name>СИ_ИнструментыОтчетов</name>
+  <synonym>
+    <key>ru</key>
+    <value>Инструменты отчетов агента</value>
+  </synonym>
+  <comment>Инструменты агента для просмотра, создания, изменения и проверки вариантов отчетов</comment>
+  <server>true</server>
+  <externalConnection>true</externalConnection>
+  <clientOrdinaryApplication>true</clientOrdinaryApplication>
+</mdclass:CommonModule>

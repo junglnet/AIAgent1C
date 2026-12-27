@@ -64,6 +64,7 @@
   <commonModules>CommonModule.СИ_ЧатHTMLСервер</commonModules>
   <commonModules>CommonModule.СИ_ЭмодзиHTMLКлиентСервер</commonModules>
   <commonModules>CommonModule.СИ_ПроверкаОбновлений</commonModules>
+  <commonModules>CommonModule.СИ_ИнструментыОтчетов</commonModules>
   <scheduledJobs>ScheduledJob.СИ_ОбслуживаниеАгента</scheduledJobs>
   <definedTypes>DefinedType.Пользователь</definedTypes>
   <definedTypes>DefinedType.ВладелецПрисоединенныхФайлов</definedTypes>

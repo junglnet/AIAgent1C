@@ -1830,7 +1830,8 @@
 // в справочнике СИ_ИнструментыАгента: встроенные (Calculate, DrawMermaid),
 // запросы к БД (ExecuteDBQuery, GetMetadataSchema, GetCurrentDateTime, ParsePeriod),
 // диагностика (GetRecentErrors), выгрузка и диаграммы (ExportTable, DrawChart),
-// обзорные сводки (GetSalesSummary, GetMoneySummary, GetStockSummary).
+// обзорные сводки (GetSalesSummary, GetMoneySummary, GetStockSummary),
+// отчеты (SearchReports, GetReportVariants, SaveReportVariant, CheckReportVariant).
 // Вызывается из формы списка справочника СИ_ИнструментыАгента
 // («Зарегистрировать инструменты по умолчанию») и при добавлении новых источников.
 //
@@ -1853,6 +1854,10 @@
 	КонецЦикла;
 
 	Для Каждого ИмяИнструмента Из ЗарегистрироватьИнструментыОбзора() Цикл
+		Зарегистрированные.Добавить(ИмяИнструмента);
+	КонецЦикла;
+
+	Для Каждого ИмяИнструмента Из СИ_ИнструментыОтчетов.ЗарегистрироватьИнструменты() Цикл
 		Зарегистрированные.Добавить(ИмяИнструмента);
 	КонецЦикла;
 

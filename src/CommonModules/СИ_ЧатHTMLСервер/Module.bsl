@@ -470,6 +470,11 @@
 // (классы si-* в ПолучитьСтилиТемыCSS), скрипт документа истории
 // (ПолучитьСкриптДокументаHTML) подключается для общей функции siSetTheme.
 //
+// Чипс вложения (.si-comp-chip) - inline-flex контейнер: имя (.si-comp-chip-name)
+// сжимается и усекается многоточием, а крестик удаления (.si-comp-chip-x) не сжимается
+// и остаётся видимым при любом имени. В inline-block длинное имя выталкивало крестик
+// за границу max-width, и он обрезался вместе с overflow:hidden.
+//
 // Параметры:
 //  ТемнаяТема - Булево - Истина: тёмная палитра; Ложь - светлая.
 //  ИмяРежима - Строка - представление текущего режима работы для панели.
@@ -541,8 +546,9 @@
 		+ ".si-comp-queue-btn svg{position:absolute;left:4px;top:4px;display:block;width:14px;height:14px;}"
 		+ ".si-comp-has-queue .si-comp-input{height:34px;}"
 		+ ".si-comp-att{display:none;flex:0 0 auto;margin:0 0 5px 0;max-height:44px;overflow-y:auto;}"
-		+ ".si-comp-chip{display:inline-block;vertical-align:middle;margin:0 4px 4px 0;border-radius:999px;padding:2px 8px 2px 10px;font-size:12px;border-style:solid;border-width:1px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
-		+ ".si-comp-chip-x{text-decoration:none;cursor:pointer;font-weight:700;margin-left:4px;}"
+		+ ".si-comp-chip{display:inline-flex;align-items:center;vertical-align:middle;margin:0 4px 4px 0;border-radius:999px;padding:2px 8px 2px 10px;font-size:12px;border-style:solid;border-width:1px;max-width:220px;overflow:hidden;white-space:nowrap;}"
+		+ ".si-comp-chip-name{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}"
+		+ ".si-comp-chip-x{flex:0 0 auto;text-decoration:none;cursor:pointer;font-weight:700;margin-left:4px;}"
 		+ ".si-comp-inputwrap{position:relative;flex:1 1 auto;min-height:34px;display:flex;flex-direction:column;}"
 		+ ".si-comp-input{position:relative;z-index:1;display:block;flex:1 1 auto;width:100%;height:86px;min-height:34px;max-height:126px;margin:0;overflow-y:auto;outline:none;border:none;background:transparent;color:inherit;font-family:inherit;font-size:14px;line-height:1.45;padding:2px 2px 2px 0;box-sizing:border-box;resize:none;cursor:text;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;}"
 		+ ".si-comp-bar{display:flex;flex-direction:row;align-items:center;justify-content:space-between;min-height:40px;margin-top:4px;}"
@@ -565,7 +571,7 @@
 		+ ".si-comp-sig{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden;}";
 
 	Разметка =
-		"<div id=""siComposer"" class=""si-comp"" onclick=""siComposerRootClick(event)"">"
+		"<div id=""siComposer"" class=""si-comp"" onmousedown=""siComposerMouseDown(event)"" onclick=""siComposerRootClick(event)"">"
 		+ "<div id=""siComposerQueue"" class=""si-comp-queue"" style=""display:none""></div>"
 		+ "<div id=""siComposerAttach"" class=""si-comp-att""></div>"
 		+ "<div class=""si-comp-inputwrap"" contenteditable=""true"" draggable=""true"" onclick=""siComposerClick(event)"" ondrop=""siComposerDrop(event)"">"
@@ -683,6 +689,17 @@
 // перетаскивание и вставка картинок из буфера (очередь файлов через FileReader),
 // чипсы вложений и функции моста 1С <-> документ (только строковые аргументы).
 //
+// Фокус поля ввода: клик мышью по ссылке панели (скрепка, отправка, крестик чипа, пункт меню)
+// не забирает его у textarea (mousedown по ссылке отменяется), а если фокус был не в поле -
+// клик по ссылке возвращает его (siComposerRootClick -> siFocusComposer). Иначе после клика
+// по ссылке печатать нельзя, пока не кликнешь в поле. Для диагностики потерь фокуса ведётся
+// след событий focus/blur поля ввода (siFocusTrail*): записывается только уход фокуса из поля
+// (окно документа при этом в фокусе и ввод включён), затем первый получатель фокуса и возврат
+// в поле - не более трёх записей на эпизод, посторонние элементы буфер не вытесняют
+// (siFocusStage: 0 - эпизода нет, 1 - поле потеряло фокус, 2 - получатель записан).
+// Форма за один вызов моста (siFocusReport) получает состояние поля и накопленный след
+// и пишет его в журнал регистрации, если поле фокус теряло.
+//
 // Возвращаемое значение:
 //  Строка - HTML-блок <script> панели ввода.
 Функция ПолучитьСкриптПанелиВводаHTML() Экспорт
@@ -756,9 +773,17 @@
 	+ "function siHideModeMenu(){"
 		+ "var m=document.getElementById('siComposerModeMenu');if(m){m.style.display='none';}"
 		+ "return 'ok';}"
+	+ "function siComposerLinkOf(node){"
+		+ "var n=node;while(n){if(n.nodeType===1&&String(n.tagName).toUpperCase()==='A'){return n;}n=n.parentNode;}"
+		+ "return null;}"
+	+ "function siComposerMouseDown(ev){"
+		+ "var e=ev||window.event;"
+		+ "if(siComposerLinkOf(e?e.target:null)){try{if(e.preventDefault){e.preventDefault();}}catch(x){}}"
+		+ "return true;}"
 	+ "function siComposerRootClick(ev){"
+		+ "var e=ev||window.event;var t=e?e.target:null;"
+		+ "if(siComposerEnabled&&siComposerLinkOf(t)){var el=siComposerInputEl();if(el&&document.activeElement!==el){siFocusComposer();}}"
 		+ "var m=document.getElementById('siComposerModeMenu');if(!m||m.style.display!=='block'){return;}"
-		+ "var e=ev||window.event;var t=e&&e.target?e.target:null;"
 		+ "if(t&&(m===t||(m.contains&&m.contains(t)))){return;}"
 		+ "siHideModeMenu();}"
 	+ "function siSetComposerMode(name){"
@@ -925,7 +950,7 @@
 		+ "var arr=s.split('\n');var n=0;"
 		+ "for(var i=0;i<arr.length;i++){"
 			+ "var nm=arr[i];"
-			+ "var chip=document.createElement('span');chip.className='si-comp-chip';"
+			+ "var chip=document.createElement('span');chip.className='si-comp-chip';chip.title=nm;"
 			+ "var txt=document.createElement('span');txt.className='si-comp-chip-name';txt.textContent=(nm===''?'файл':nm);"
 			+ "var x=document.createElement('a');x.className='si-comp-chip-x';x.href='htmlattachdel:'+String(i);x.textContent='×';x.title='Удалить вложение';"
 			+ "chip.appendChild(txt);chip.appendChild(x);box.appendChild(chip);n=n+1;"
@@ -933,6 +958,55 @@
 		+ "box.style.display=(n>0)?'block':'none';"
 		+ "return 'ok';"
 	+ "}"
+	+ "if(!window.siFocusTrail){window.siFocusTrail=[];}"
+	+ "function siNow(){"
+		+ "var d=new Date();var p=function(n){return (n<10?'0':'')+n;};"
+		+ "return p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'.'+('00'+d.getMilliseconds()).slice(-3);"
+	+ "}"
+	+ "function siHasWinFocus(){"
+		+ "try{return document.hasFocus?document.hasFocus():true;}catch(x){return true;}"
+	+ "}"
+	+ "function siFocusState(){"
+		+ "var el=siComposerInputEl();var a=document.activeElement;var d='none';"
+		+ "if(a){"
+			+ "if(el&&a===el){d='input';}"
+			+ "else{d=String(a.tagName||'?').toUpperCase();"
+				+ "if(a.id){d=d+'#'+a.id;}else{if(a.getAttribute){var h=String(a.getAttribute('href')||'').split(':')[0];if(h){d=d+':'+h;}}}}"
+		+ "}"
+		+ "return 'enabled='+(siComposerEnabled?'1':'0')+';active='+d+';win='+(siHasWinFocus()?'1':'0')+';h='+(el?String(el.offsetHeight):'-');"
+	+ "}"
+	+ "function siFocusTrailAdd(kind,target){"
+		+ "try{"
+			+ "var el=siComposerInputEl();if(!el){return;}"
+			+ "var st=Number(window.siFocusStage)||0;"
+			+ "if(kind==='blur'){"
+				+ "if(!siComposerEnabled||(target!==el&&target!==el.parentNode)||!siHasWinFocus()){return;}"
+				+ "st=1;"
+			+ "}else if(target===el){"
+				+ "if(st===0){return;}"
+				+ "st=0;"
+			+ "}else if(st===1){"
+				+ "st=2;"
+			+ "}else{return;}"
+			+ "window.siFocusTrail.push(kind+'@'+siNow()+'->'+siFocusState());"
+			+ "if(window.siFocusTrail.length>12){window.siFocusTrail.shift();}"
+			+ "window.siFocusStage=st;"
+		+ "}catch(x){}"
+	+ "}"
+	+ "function siFocusTrailInit(){"
+		+ "if(window.siFocusTrailReady){return 'ok';}"
+		+ "if(!document.addEventListener){return 'noel';}"
+		+ "window.siFocusTrailReady=true;"
+		+ "document.addEventListener('blur',function(ev){siFocusTrailAdd('blur',ev?ev.target:null);},true);"
+		+ "document.addEventListener('focus',function(ev){siFocusTrailAdd('focus',ev?ev.target:null);},true);"
+		+ "return 'ok';"
+	+ "}"
+	+ "function siFocusReport(){"
+		+ "try{siFocusTrailInit();var s=siFocusState();var t=window.siFocusTrail.join(' | ');"
+		+ "window.siFocusTrail=[];window.siFocusStage=0;return s+';;'+t;}"
+		+ "catch(x){return ';;';}"
+	+ "}"
+	+ "siFocusTrailInit();"
 	+ "</script>";
 
 КонецФункции

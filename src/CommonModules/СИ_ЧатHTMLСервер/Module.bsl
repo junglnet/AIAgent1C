@@ -540,7 +540,7 @@
 
 	СтилиРазметки =
 		"html,body{height:100%;margin:0;padding:0;}"
-		+ "body{overflow:hidden;font-family:'Roboto','Segoe UI','Segoe UI Emoji','Segoe UI Symbol',Arial,sans-serif;font-size:14px;padding-right:6px;box-sizing:border-box;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}"
+		+ "body{overflow:hidden;font-family:'Roboto','Segoe UI','Segoe UI Emoji','Segoe UI Symbol',Arial,sans-serif;font-size:14px;padding:0 6px 4px 0;box-sizing:border-box;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}"
 		+ "a{text-decoration:none;}"
 		+ ".si-comp{box-sizing:border-box;display:flex;flex-direction:column;width:100%;height:100%;border-style:solid;border-width:1px;border-radius:16px;padding:14px 10px 14px 14px;}"
 		+ ".si-comp-disabled .si-comp-att,.si-comp-disabled .si-comp-queue,.si-comp-disabled .si-comp-inputwrap,.si-comp-disabled .si-comp-bar{opacity:0.55;}"
